@@ -85,4 +85,16 @@ button { font: inherit; color: inherit; }
 @media (max-width: 1280px) { .search-label, .top-actions .kbd { display: none; } .nav a .g-icon { display: none; } }
 .nav { min-width: 0; flex: 0 1 auto; }
 .nav a { font-size: 0.88rem; padding: 8px 9px; gap: 6px; }
-@media (max-width: 1500px) and (min-width: 921px) { .nav a .g-icon { display: none; } .brand span:last-child { font-size: 1.05rem; } }
+@media (max-width: 1500px) and (min-width: 921px) { .nav a .g-icon { display: none; } .brand > span:last-child { font-size: 1.05rem; } }
+
+/* Мобільна шапка: компактні дії, без горизонтального скролу */
+html, body { overflow-x: clip; }
+@media (max-width: 920px) {
+  .topbar { padding: 0 10px; gap: 6px; }
+  .brand > span:last-child { font-size: 1rem; }
+  .search-label, .top-actions .kbd, .xp-chip small { display: none; }
+  .top-actions { gap: 4px; }
+  .top-actions .btn.small { padding: 6px 8px; }
+  .xp-chip { padding: 4px 9px 4px 5px; font-size: 0.8rem; }
+}
+@media (max-width: 400px) { .brand > span:last-child { display: none; } }

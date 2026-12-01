@@ -20,6 +20,7 @@ const MODES = [
   { id: 'term', title: 'Терміни', icon: 'book', desc: 'За визначенням із «Словника» обери термін.' },
 ];
 
+const put = (el, ...c) => el.replaceChildren(...c.flat().filter((x) => x != null && x !== false));
 const pick = (arr, n) => shuffle(arr).slice(0, n);
 const uniq = (arr, f) => { const s = new Set(); return arr.filter((x) => { const k = f(x); if (s.has(k)) return false; s.add(k); return true; }); };
 
@@ -70,7 +71,7 @@ export async function mount(el) {
     clearAll();
     const q = quizState(), ok = techs.length >= MIN, now = Date.now();
     const srs = q.srs || {}, due = techs.filter((t) => srs[t.id] && srs[t.id].d <= now).length, fresh = techs.filter((t) => !srs[t.id]).length;
-    root.replaceChildren(head('Перевір себе, закріплюй техніки й заробляй XP.'),
+    put(root, head('Перевір себе, закріплюй техніки й заробляй XP.'),
       !ok ? h('div.empty', icon('brain', { size: 28 }), h('h3', 'Поки замало технік для квізу'), h('p', `У каталозі ${techs.length} ${plural(techs.length, 'техніка', 'техніки', 'технік')}, а потрібно щонайменше ${MIN}. Зайди пізніше — каталог поповнюється.`), h('a.btn.primary', { href: '#/techniques' }, 'До каталогу')) : null,
       h('div.qz-stats', [['Пройдено', q.played || 0], ['Правильних', q.correct || 0], ['Точність', q.total ? Math.round(q.correct / q.total * 100) + '%' : '—'], ['Рекорд', q.best || 0]].map(([l, v]) => h('div', h('b', String(v)), h('span', l)))),
       h('div.qz-modes', MODES.map((m) => {
@@ -100,7 +101,7 @@ export async function mount(el) {
     const m = MODES.find((x) => x.id === S.mode);
     const hud = h('div.qz-hud'), card = h('div.qz-card');
     const bar = h('div.meter', h('i'));
-    root.replaceChildren(h('div.qz-top', h('button.btn.small.ghost', { type: 'button', onclick: () => menu() }, icon('chevronLeft', { size: 16 }), 'Меню'), h('b', m.title), soundToggle()), hud, bar, card);
+    put(root, h('div.qz-top', h('button.btn.small.ghost', { type: 'button', onclick: () => menu() }, icon('chevronLeft', { size: 16 }), 'Меню'), h('b', m.title), soundToggle()), hud, bar, card);
     const paintHud = () => {
       hud.replaceChildren(h('span', S.mode === 'blitz' ? h('b', `⏱ ${fmtTime(S.left)}`) : `Питання ${S.i + 1} / ${S.qs.length}`), h('span', `★ ${S.score}`), h('span', { class: S.streak >= 3 ? 'hot' : '' }, `🔥 ${S.streak}`));
       bar.style.setProperty('--v', S.mode === 'blitz' ? S.left / 60 : S.i / S.qs.length);
@@ -114,7 +115,7 @@ export async function mount(el) {
       if (S.qs[S.i + 1]?.tech) prefetchThumb(S.qs[S.i + 1].tech, { step: S.qs[S.i + 1].step, w: 480, h: 300 });
       const fb = h('div.qz-fb', { role: 'status', 'aria-live': 'polite' });
       const opts = q.options.map((o, idx) => h('button.qz-opt', { type: 'button', dataset: { key: o.key }, onclick: () => answer(o.key) }, h('kbd.kbd', String(idx + 1)), h('span', o.label)));
-      card.replaceChildren(q.tech ? thumbBox(q.tech, { w: 480, h: 300, step: q.step, lazy: false, alt: q.kind === 'name' ? 'Ключовий крок техніки' : techName(q.tech), cls: 'qz-img' }) : null,
+      put(card, q.tech ? thumbBox(q.tech, { w: 480, h: 300, step: q.step, lazy: false, alt: q.kind === 'name' ? 'Ключовий крок техніки' : techName(q.tech), cls: 'qz-img' }) : null,
         h(q.kind === 'term' ? 'p.qz-def' : 'h2.qz-q', q.prompt), q.sub ? h('p.muted', q.sub) : null, h('div.qz-opts', opts), fb);
       function answer(key) {
         if (locked) return; locked = true;
@@ -142,7 +143,7 @@ export async function mount(el) {
     if (xp) store.addXP(xp, 'Квіз'); store.touchStreak();
     if (perfect) bumpStat('perfectQuiz'); maxStat('quizStreak', S.best); if (S.mode === 'blitz') maxStat('blitzBest', S.correct);
     if (acc >= 80 && S.correct >= 3) { confetti(); success(); }
-    root.replaceChildren(h('div.qz-result.panel', h('h2', S.mode === 'blitz' ? 'Час вийшов!' : acc >= 80 ? 'Чудовий результат!' : 'Квіз завершено'),
+    put(root, h('div.qz-result.panel', h('h2', S.mode === 'blitz' ? 'Час вийшов!' : acc >= 80 ? 'Чудовий результат!' : 'Квіз завершено'),
       h('div.qz-stats', [['Рахунок', S.score], ['Правильно', `${S.correct} / ${answered}`], ['Серія', S.best], ['XP', '+' + xp]].map(([l, v]) => h('div', h('b', String(v)), h('span', l)))),
       record && S.score ? h('p', h('span.badge.accent', 'Новий рекорд!')) : null,
       S.bad.length ? h('div.qz-mist', h('h3', 'Розбір помилок'), h('ul', S.bad.map(({ q, key }) => h('li', h('b', q.kind === 'term' ? q.options.find((o) => o.key === q.answer).label : techName(q.tech)), h('div.muted', `Твоя відповідь: ${q.options.find((o) => o.key === key)?.label || '—'}; правильна: ${q.options.find((o) => o.key === q.answer)?.label}`), q.tech ? h('a', { href: `#/technique/${q.tech.id}` }, 'Відкрити техніку') : null)))) : null,
@@ -157,12 +158,12 @@ export async function mount(el) {
     const fresh = shuffle(techs.filter((t) => !srs[t.id])).slice(0, 8);
     const queue = [...due, ...fresh];
     if (!queue.length) {
-      root.replaceChildren(h('div.qz-top', h('button.btn.small.ghost', { type: 'button', onclick: menu }, icon('chevronLeft', { size: 16 }), 'Меню')),
+      put(root, h('div.qz-top', h('button.btn.small.ghost', { type: 'button', onclick: menu }, icon('chevronLeft', { size: 16 }), 'Меню')),
         h('div.empty', icon('checkCircle', { size: 28 }), h('h3', 'Усе повторено!'), h('p', 'Наступні картки з’являться за розкладом інтервалів.'), h('button.btn.primary', { type: 'button', onclick: menu }, 'У меню'))); return;
     }
     let known = 0, unknown = 0; const total = queue.length;
     const card = h('div.qz-card'), hud = h('div.qz-hud');
-    root.replaceChildren(h('div.qz-top', h('button.btn.small.ghost', { type: 'button', onclick: menu }, icon('chevronLeft', { size: 16 }), 'Меню'), h('b', 'Флеш-картки'), soundToggle()), hud, card);
+    put(root, h('div.qz-top', h('button.btn.small.ghost', { type: 'button', onclick: menu }, icon('chevronLeft', { size: 16 }), 'Меню'), h('b', 'Флеш-картки'), soundToggle()), hud, card);
     const rate = (t, ok) => {
       const cur = (quizState().srs || {})[t.id] || { b: 1, n: 0 };
       const b = ok ? Math.min(5, cur.b + 1) : 1;
@@ -175,7 +176,7 @@ export async function mount(el) {
       if (!queue.length) {
         const xp = clamp(known, 0, 20); if (xp) store.addXP(xp, 'Флеш-картки'); store.touchStreak();
         saveQuiz((q) => ({ ...q, played: (q.played || 0) + 1 })); bumpStat('flashSessions'); success();
-        root.replaceChildren(h('div.qz-result.panel', h('h2', 'Серію завершено'), h('div.qz-stats', [['Знав', known], ['Не знав', unknown], ['XP', '+' + xp]].map(([l, v]) => h('div', h('b', String(v)), h('span', l)))),
+        put(root, h('div.qz-result.panel', h('h2', 'Серію завершено'), h('div.qz-stats', [['Знав', known], ['Не знав', unknown], ['XP', '+' + xp]].map(([l, v]) => h('div', h('b', String(v)), h('span', l)))),
           h('div.row', h('button.btn.primary', { type: 'button', onclick: flash }, 'Ще серія'), h('button.btn', { type: 'button', onclick: menu }, 'У меню')))); clearAll(); return;
       }
       front();
@@ -184,12 +185,12 @@ export async function mount(el) {
       const t = queue[0], box = (srs[t.id] || (quizState().srs || {})[t.id])?.b;
       hud.replaceChildren(h('span', `Залишилось: ${queue.length}`), h('span', box ? `Коробка ${box}/5` : 'Нова картка'), h('span', `✓ ${known}`));
       const show = () => back(t);
-      card.replaceChildren(h('span.badge.cat', { style: { '--c': catById(t.category)?.color } }, catById(t.category)?.uk), h('h2.qz-q', techName(t)), h('p.muted', t.name?.en || ''),
+      put(card, h('span.badge.cat', { style: { '--c': catById(t.category)?.color } }, catById(t.category)?.uk), h('h2.qz-q', techName(t)), h('p.muted', t.name?.en || ''),
         h('p', `Старт: ${posName(t.from)}. Пригадай кроки та фінальну позицію.`), h('button.btn.primary', { type: 'button', onclick: show }, 'Показати відповідь'));
       keyFn = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } };
     }
     function back(t) {
-      card.replaceChildren(thumbBox(t, { w: 480, h: 300, step: keyStep(t), lazy: false, cls: 'qz-img' }), h('h2.qz-q', techName(t)),
+      put(card, thumbBox(t, { w: 480, h: 300, step: keyStep(t), lazy: false, cls: 'qz-img' }), h('h2.qz-q', techName(t)),
         h('p', h('b', `${posName(t.from)} → ${posName(t.to)}`)), h('p.muted', t.summary || ''),
         h('ol.qz-steps', t.steps.map((s) => h('li', s.title))),
         h('div.row', h('button.btn.danger', { type: 'button', onclick: () => rate(t, false) }, h('kbd.kbd', '1'), 'Не знав'), h('button.btn.primary', { type: 'button', onclick: () => rate(t, true) }, h('kbd.kbd', '2'), 'Знав')));

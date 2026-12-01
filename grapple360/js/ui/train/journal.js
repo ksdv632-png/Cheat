@@ -158,7 +158,7 @@ export function createJournalTab(api) {
     if (!j.length) { listEl.replaceChildren(h('div.empty', icon('calendar', { size: 28 }), h('p', 'Записів ще немає. Збережи перше тренування — і тут з’явиться історія та графік обсягу.'))); return; }
     const m = byId();
     const shown = showAll ? j : j.slice(0, 12);
-    listEl.replaceChildren(
+    listEl.replaceChildren(...[
       h('h3.jr-list-h', `Історія тренувань · ${j.length}`),
       ...shown.map((x) => {
         const d = new Date((x.date || todayKey()) + 'T12:00:00');
@@ -176,7 +176,7 @@ export function createJournalTab(api) {
           } }, icon('x', { size: 16 })));
       }),
       j.length > 12 ? h('button.btn.small', { type: 'button', onclick: () => { showAll = !showAll; paintList(); } }, showAll ? 'Згорнути' : `Показати всі (${j.length})`) : null,
-    );
+    ].filter(Boolean));
   }
 
   function paintAll() { paintStats(); paintChart(); paintForm(); paintList(); }
