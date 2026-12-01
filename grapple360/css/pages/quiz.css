@@ -1,0 +1,31 @@
+/* Сторінка «Квіз». Префікс .qz */
+.qz { display: grid; gap: 18px; }
+.qz-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.qz-stats > div { padding: 12px; text-align: center; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+.qz-stats b { display: block; font: 900 1.4rem var(--font-display); }
+.qz-stats span { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+.qz-modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.qz-mode { display: grid; gap: 8px; justify-items: start; text-align: left; padding: 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer; transition: 0.2s var(--ease); }
+.qz-mode:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--accent); box-shadow: var(--glow); }
+.qz-mode:disabled { opacity: 0.45; cursor: not-allowed; }
+.qz-mode > span:not(.qz-mode-ic) { color: var(--text-2); font-size: 0.9rem; }
+.qz-mode-ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface-3)); }
+.qz-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.qz-hud { display: flex; justify-content: space-between; gap: 12px; font-weight: 800; flex-wrap: wrap; }
+.qz-hud .hot { color: var(--accent); }
+.qz-card, .qz-result { display: grid; gap: 14px; max-width: 760px; width: 100%; margin: 0 auto; padding: 18px; border-radius: var(--radius-l); background: var(--surface); border: 1px solid var(--border); justify-items: start; }
+.qz-card .qz-img { width: 100%; }
+.qz-q { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.7rem); }
+.qz-def { margin: 0; font-size: 1.15rem; color: var(--text); }
+.qz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.qz-opt { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-weight: 700; text-align: left; cursor: pointer; transition: 0.15s; }
+.qz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-3); }
+.qz-opt:disabled { cursor: default; }
+.qz-opt.correct { background: color-mix(in srgb, var(--good) 22%, var(--surface)); border-color: var(--good); }
+.qz-opt.wrong { background: color-mix(in srgb, var(--bad) 22%, var(--surface)); border-color: var(--bad); }
+.qz-fb { min-height: 1.4em; font-weight: 600; }
+.qz-fb.good { color: var(--good); } .qz-fb.bad { color: var(--text-2); }
+.qz-steps { margin: 0; padding-left: 20px; color: var(--text-2); }
+.qz-mist ul { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+.qz-result .qz-stats { width: 100%; }
+@media (max-width: 600px) { .qz-opts { grid-template-columns: 1fr; } .qz-card, .qz-result { padding: 14px; } }
