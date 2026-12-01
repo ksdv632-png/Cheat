@@ -1,0 +1,54 @@
+/* Спільні компоненти для «Тренування / Квіз / Прогрес»: stepper, мініатюра, діалог, кільце, конфеті. Префікс gm-. */
+
+/* ---------- Лічильник ---------- */
+.gm-stepper { display: inline-flex; align-items: stretch; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; }
+.gm-stp-btn { width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--text); font-size: 1.4rem; font-weight: 800; line-height: 1; cursor: pointer; transition: background 0.15s; }
+.gm-stp-btn:hover:not(:disabled) { background: var(--surface-3); }
+.gm-stp-btn:active:not(:disabled) { background: color-mix(in srgb, var(--accent) 24%, var(--surface-3)); }
+.gm-stp-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.gm-stp-val { min-width: 64px; padding: 0 8px; display: grid; place-items: center; font: 800 1.05rem var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
+.gm-stepper.sm .gm-stp-btn { width: 36px; min-height: 36px; font-size: 1.2rem; }
+.gm-stepper.sm .gm-stp-val { min-width: 44px; font-size: 0.95rem; }
+
+/* ---------- Мініатюра техніки ---------- */
+.gm-thumb { position: relative; width: 100%; overflow: hidden; border-radius: var(--radius-s); background: radial-gradient(120% 90% at 50% 0%, #1a2a47 0%, #0b1220 75%); isolation: isolate; }
+.gm-thumb::before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 30%, color-mix(in srgb, var(--c) 18%, transparent) 50%, transparent 70%); background-size: 220% 100%; animation: gm-shimmer 1.6s linear infinite; }
+.gm-thumb.ready::before, .gm-thumb.failed::before { display: none; }
+.gm-thumb-ph { position: absolute; inset: 0; display: grid; place-items: center; font: 900 clamp(1.2rem, 4vw, 2.2rem) var(--font-display); color: color-mix(in srgb, var(--c) 55%, transparent); letter-spacing: 0.04em; }
+.gm-thumb.ready .gm-thumb-ph { display: none; }
+.gm-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; animation: gm-fade 0.35s ease both; }
+@keyframes gm-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes gm-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Діалог ---------- */
+.gm-dialog { border: 1px solid var(--border-strong); border-radius: var(--radius-l); background: var(--surface); color: var(--text); padding: 0; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); box-shadow: var(--shadow-2); }
+.gm-dialog.small { width: min(420px, calc(100vw - 32px)); }
+.gm-dialog::backdrop { background: rgba(4, 8, 16, 0.66); backdrop-filter: blur(3px); }
+.gm-dialog[open] { animation: gm-pop 0.22s var(--ease) both; }
+@keyframes gm-pop { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+.gm-dialog-in { display: flex; flex-direction: column; max-height: calc(100vh - 48px); }
+.gm-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 6px 22px; }
+.gm-dialog-head h3 { margin: 0; font-size: 1.2rem; }
+.gm-dialog-body { padding: 8px 22px 12px; overflow: auto; }
+.gm-dialog-body p { margin: 0 0 0.6em; }
+.gm-dialog-foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; padding: 10px 22px 20px; }
+.btn.danger { background: color-mix(in srgb, var(--bad) 22%, var(--surface-2)); border-color: var(--bad); color: var(--bad); }
+.btn.danger:hover { background: var(--bad); color: #fff; }
+
+/* ---------- Кільце ---------- */
+.gm-ring { display: block; overflow: visible; }
+.gm-ring-arc { transition: stroke-dashoffset 0.9s var(--ease), stroke 0.3s; }
+
+/* ---------- Звук ---------- */
+.gm-sound[aria-pressed="false"] { color: var(--muted); }
+.gm-sound[aria-pressed="true"] { background: transparent; border-color: transparent; color: var(--text); }
+
+/* ---------- Конфеті ---------- */
+.gm-confetti { position: fixed; inset: 0; z-index: 300; pointer-events: none; overflow: hidden; }
+.gm-confetti i { position: absolute; top: -20px; border-radius: 2px; opacity: 0; animation: gm-fall var(--dur, 2.2s) var(--delay, 0s) cubic-bezier(0.3, 0.6, 0.5, 1) both; }
+@keyframes gm-fall {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate3d(var(--dx, 0), 105vh, 0) rotate(var(--rot, 360deg)); }
+}
+
+@media (prefers-reduced-motion: reduce) { .gm-thumb::before { animation: none; } .gm-confetti { display: none; } }
