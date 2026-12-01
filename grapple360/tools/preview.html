@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Grapple360 · preview</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">
+{ "imports": { "three": "../js/vendor/three/three.module.js", "three/addons/": "../js/vendor/three/addons/" } }
+</script>
+<style>
+  body { margin: 0; background: #0b111b; color: #cfd8e6; font: 13px/1.4 system-ui, sans-serif; }
+  h2 { margin: 14px 8px 4px; font-size: 16px; color: #fff; }
+  h2 small { color: #7f8ea6; font-weight: 400; }
+  .row { display: flex; gap: 6px; margin: 4px 8px; align-items: stretch; }
+  .tile { position: relative; }
+  .tile img { display: block; border-radius: 6px; }
+  .tile span { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.6); padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .cap { width: 190px; font-size: 12px; align-self: center; }
+  .cap b { color: #ffd23f; }
+  .rep { margin: 6px 8px; white-space: pre-wrap; font: 12px/1.45 ui-monospace, monospace; }
+  .err { color: #ff6b81; } .warn { color: #ffc14d; } .note { color: #7f8ea6; } .ok { color: #3ee6a8; }
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<script type="module">
+import { renderThumb, disposeThumbs } from '../js/engine/thumbs.js';
+import { validateTechnique } from '../js/engine/validate.js';
+
+const q = new URLSearchParams(location.search);
+const cams = (q.get('cams') || 'front,iso,top').split(',');
+const w = +(q.get('w') || 360), h = +(q.get('h') || 240);
+const fit = q.get('fit') || 'all';
+const mirror = q.get('mirror') === '1';
+const grid = document.getElementById('grid');
+const report = { techniques: [] };
+
+try {
+  let list;
+  const modPath = q.get('mod') || (q.get('file') ? 'js/data/techniques/' + q.get('file') : null);
+  if (modPath) list = (await import('../' + modPath)).default;
+  else list = (await import('../js/data/techniques/index.js')).TECHNIQUES;
+  const only = q.get('tech');
+  if (only) list = list.filter((t) => t.id === only);
+  if (!list.length) throw new Error('Техніку не знайдено');
+
+  for (const tech of list) {
+    const v = validateTechnique(tech);
+    const entry = { id: tech.id, ...v };
+    report.techniques.push(entry);
+    const h2 = document.createElement('h2');
+    h2.innerHTML = `${tech.name?.uk || tech.id} <small>${tech.id} · ${tech.steps.length} кроків</small>`;
+    grid.appendChild(h2);
+    const rep = document.createElement('div');
+    rep.className = 'rep';
+    rep.innerHTML = (v.errors.map((m) => `<div class="err">ERROR ${m}</div>`).join('') +
+      v.warnings.map((m) => `<div class="warn">WARN  ${m}</div>`).join('') +
+      v.notes.map((m) => `<div class="note">note  ${m}</div>`).join('')) || '<div class="ok">✓ без зауважень</div>';
+    grid.appendChild(rep);
+    if (v.errors.length && !tech.steps?.every((s) => s.pose)) continue;
+    const stepsParam = q.get('steps') || 'all';
+    const idx = stepsParam === 'all' ? tech.steps.map((_, i) => i) : stepsParam.split(',').map(Number);
+    for (const i of idx) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const cap = document.createElement('div');
+      cap.className = 'cap';
+      cap.innerHTML = `<b>${i + 1}.</b> ${tech.steps[i].title}`;
+      row.appendChild(cap);
+      for (const cam of cams) {
+        try {
+          const url = await renderThumb(tech, { step: i, view: cam, w, h, mirror, fit, labels: true, quality: 0.9 });
+          const t = document.createElement('div');
+          t.className = 'tile';
+          t.innerHTML = `<img width="${w}" height="${h}" src="${url}"><span>${cam}</span>`;
+          row.appendChild(t);
+        } catch (e) {
+          row.insertAdjacentHTML('beforeend', `<div class="err">render error: ${e.message}</div>`);
+        }
+      }
+      grid.appendChild(row);
+    }
+  }
+} catch (e) {
+  grid.insertAdjacentHTML('beforeend', `<div class="rep err">FATAL: ${e.message}\n${e.stack || ''}</div>`);
+  report.fatal = e.message;
+}
+window.__report = report;
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

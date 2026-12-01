@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Grapple360 — греплінг у 3D з оглядом 360°</title>
+  <meta name="description" content="Інтерактивна 3D-енциклопедія греплінгу: БЖЖ, дзюдо, боротьба. Крутіть кожен прийом на 360°, проходьте крок за кроком, тренуйтесь і відстежуйте прогрес.">
+  <meta name="theme-color" content="#0a101a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script type="importmap">
+  { "imports": { "three": "./js/vendor/three/three.module.js", "three/addons/": "./js/vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#view">До змісту</a>
+  <header class="topbar" id="topbar"></header>
+  <main id="view" tabindex="-1"></main>
+  <footer class="footer">
+    Grapple360 · навчальний ресурс. Тренуйтесь під наглядом тренера й безпечно: тап — це не поразка.
+    <br>Рушій: <a href="https://threejs.org" rel="noopener">three.js</a> · Працює офлайн (PWA)
+  </footer>
+  <noscript><p style="padding:2rem">Для роботи 3D-перегляду потрібен JavaScript.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Grapple360 — греплінг у 3D",
+  "short_name": "Grapple360",
+  "description": "Інтерактивна 3D-енциклопедія греплінгу з оглядом 360°",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a101a",
+  "theme_color": "#0a101a",
+  "icons": [
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

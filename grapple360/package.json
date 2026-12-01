@@ -1,0 +1,12 @@
+{
+  "name": "grapple360",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Grapple360 — інтерактивна 3D-енциклопедія греплінгу (BJJ, дзюдо, боротьба) з оглядом 360°",
+  "scripts": {
+    "serve": "node tools/serve.mjs 8080",
+    "validate": "node tools/validate.mjs",
+    "shots": "node tools/shots.mjs"
+  }
+}

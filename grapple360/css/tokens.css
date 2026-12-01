@@ -1,0 +1,58 @@
+/* Дизайн-токени Grapple360. Змінюй кольори тут, не в компонентах. */
+:root {
+  color-scheme: dark;
+  --bg: #0a101a;
+  --bg-2: #0e1624;
+  --surface: #121b2b;
+  --surface-2: #182338;
+  --surface-3: #1f2d47;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #e9eefa;
+  --text-2: #b4c0d8;
+  --muted: #7f8fab;
+  --accent: #ff7a3d;
+  --accent-2: #4f8cff;
+  --accent-ink: #1a0d05;
+  --good: #3ee6a8;
+  --warn: #ffd23f;
+  --bad: #ff5d73;
+  --fighter-a: #2f6df6;
+  --fighter-b: #f0523f;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --glow: 0 0 0 1px rgba(255, 122, 61, 0.35), 0 8px 30px rgba(255, 122, 61, 0.18);
+  --radius-s: 8px;
+  --radius: 14px;
+  --radius-l: 22px;
+  --gap: 16px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Arial Black", "Segoe UI Black", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --topbar-h: 60px;
+  --maxw: 1240px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f5fa;
+  --bg-2: #e9edf6;
+  --surface: #ffffff;
+  --surface-2: #f0f3fa;
+  --surface-3: #e3e9f5;
+  --border: rgba(10, 20, 40, 0.1);
+  --border-strong: rgba(10, 20, 40, 0.2);
+  --text: #121a2b;
+  --text-2: #3b4863;
+  --muted: #66758f;
+  --accent: #e8590c;
+  --accent-ink: #fff;
+  --accent-2: #2563eb;
+  --good: #0f9f6e;
+  --warn: #b7791f;
+  --bad: #d92d4b;
+  --shadow-1: 0 1px 2px rgba(20, 30, 60, 0.08), 0 6px 18px rgba(20, 30, 60, 0.08);
+  --shadow-2: 0 10px 40px rgba(20, 30, 60, 0.16);
+  --glow: 0 0 0 1px rgba(232, 89, 12, 0.35), 0 8px 30px rgba(232, 89, 12, 0.12);
+}

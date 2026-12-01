@@ -1,0 +1,70 @@
+/* Спільні компоненти. Класи починаються з коротких імен: .btn .chip .card .badge .input .tabs .meter .kbd */
+.g-icon { display: inline-flex; flex: none; vertical-align: middle; }
+.g-icon svg { display: block; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--border-strong);
+  background: var(--surface-2); color: var(--text); font-weight: 700; cursor: pointer; transition: 0.18s var(--ease); line-height: 1.2; user-select: none; }
+.btn:hover { background: var(--surface-3); text-decoration: none; transform: translateY(-1px); }
+.btn:active { transform: none; }
+.btn.primary { background: linear-gradient(135deg, var(--accent), #ff9d4d); color: var(--accent-ink); border-color: transparent; box-shadow: var(--glow); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.ghost:hover { background: var(--surface-2); }
+.btn.small { padding: 6px 12px; font-size: 0.85rem; border-radius: 10px; }
+.btn.icon { padding: 9px; border-radius: 12px; }
+.btn.small.icon { padding: 6px; }
+.btn[aria-pressed="true"], .btn.on { background: var(--surface-3); border-color: var(--accent); color: var(--accent); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+  font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+.chip:hover { border-color: var(--border-strong); color: var(--text); }
+.chip[aria-pressed="true"], .chip.on { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); border-color: var(--accent); color: var(--text); }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--accent)); }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-1); overflow: hidden; }
+.card.hover { transition: 0.22s var(--ease); }
+.card.hover:hover { transform: translateY(-3px); border-color: var(--border-strong); box-shadow: var(--shadow-2); }
+.card-pad { padding: 18px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.02em; background: var(--surface-3); color: var(--text-2); }
+.badge.accent { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+.badge.good { background: color-mix(in srgb, var(--good) 20%, transparent); color: var(--good); }
+.badge.bad { background: color-mix(in srgb, var(--bad) 20%, transparent); color: var(--bad); }
+.badge.cat { background: color-mix(in srgb, var(--c, var(--accent)) 22%, transparent); color: var(--c, var(--accent)); }
+
+.input, .select { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; transition: 0.15s; }
+.input:focus, .select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.input::placeholder { color: var(--muted); }
+
+.tabs { display: inline-flex; padding: 4px; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.tabs button { padding: 8px 16px; border: 0; background: transparent; color: var(--text-2); border-radius: 10px; font-weight: 700; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--surface-3); color: var(--text); box-shadow: var(--shadow-1); }
+
+.meter { height: 8px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+.meter > i { display: block; height: 100%; width: calc(var(--v, 0) * 100%); background: linear-gradient(90deg, var(--accent), #ffb347); border-radius: inherit; transition: width 0.5s var(--ease); }
+
+.kbd { display: inline-block; min-width: 22px; padding: 1px 6px; text-align: center; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 6px; background: var(--surface-2); font: 600 0.78rem var(--font-mono); color: var(--text-2); }
+
+.stars { display: inline-flex; gap: 2px; color: var(--warn); }
+.stars .off { color: var(--surface-3); }
+.dots-diff { display: inline-flex; gap: 3px; }
+.dots-diff i { width: 7px; height: 7px; border-radius: 50%; background: var(--surface-3); }
+.dots-diff i.on { background: var(--accent); }
+
+.belt-pill { display: inline-block; width: 28px; height: 8px; border-radius: 2px; background: var(--b, #fff); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); vertical-align: middle; position: relative; }
+.belt-pill::after { content: ""; position: absolute; right: 3px; top: 0; bottom: 0; width: 5px; background: #111; }
+
+.grid { display: grid; gap: var(--gap); }
+.grid.cols-auto { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.empty { padding: 48px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+
+/* 3D-в'юпорт: контейнер, у який Stage додає canvas */
+.viewport { position: relative; background: radial-gradient(120% 90% at 50% 0%, #1a2a47 0%, #0b1220 70%); border-radius: var(--radius); overflow: hidden; touch-action: none; }
+.viewport canvas { cursor: grab; }
+.viewport canvas:active { cursor: grabbing; }
+.skeleton-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 600; }
