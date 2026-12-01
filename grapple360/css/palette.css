@@ -1,0 +1,24 @@
+.pal-overlay { position: fixed; inset: 0; z-index: 300; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; background: rgba(4, 8, 16, 0.62); backdrop-filter: blur(4px); animation: pal-fade 0.15s ease; }
+.pal-overlay[hidden] { display: none; }
+@keyframes pal-fade { from { opacity: 0; } }
+body.pal-open { overflow: hidden; }
+.pal { width: min(640px, 100%); max-height: min(70vh, 640px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-l); box-shadow: var(--shadow-2); overflow: hidden; animation: pal-pop 0.18s var(--ease); }
+@keyframes pal-pop { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+.pal-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--muted); }
+.pal-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 1.05rem; height: 36px; }
+.pal-input::placeholder { color: var(--muted); }
+.pal-close { border: 0; background: transparent; color: var(--muted); width: 36px; height: 36px; border-radius: 10px; cursor: pointer; display: grid; place-items: center; }
+.pal-close:hover { background: var(--surface-3); color: var(--text); }
+.pal-list { overflow-y: auto; padding: 6px 8px 8px; overscroll-behavior: contain; }
+.pal-group-h { padding: 10px 10px 4px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.pal-opt { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; cursor: pointer; min-height: 44px; }
+.pal-opt[aria-selected="true"] { background: var(--surface-3); box-shadow: inset 2px 0 0 var(--accent); }
+.pal-ic { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: color-mix(in srgb, var(--c, var(--accent)) 18%, transparent); color: var(--c, var(--accent)); }
+.pal-txt { flex: 1; min-width: 0; }
+.pal-t { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pal-s { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pal-hint { flex: none; font-size: 0.74rem; color: var(--muted); }
+.pal mark { background: color-mix(in srgb, var(--accent) 35%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.pal-empty { padding: 32px 16px; text-align: center; color: var(--muted); }
+.pal-foot { display: flex; gap: 14px; flex-wrap: wrap; padding: 8px 14px; border-top: 1px solid var(--border); font-size: 0.76rem; color: var(--muted); }
+@media (max-width: 600px) { .pal-overlay { padding-top: 8px; } .pal { max-height: 88dvh; } .pal-foot { display: none; } }

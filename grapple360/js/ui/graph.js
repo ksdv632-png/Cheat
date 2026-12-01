@@ -179,11 +179,13 @@ export class PositionGraph {
   /** Ширина пілюлі = виміряна ширина тексту (щоб не залежати від шрифту користувача). */
   _syncNodeWidths() {
     if (this.mini) { for (const { n } of this.nodeEls.values()) { n.w = 0; n.h = 0; } return; }
+    this._measured = true;
     for (const e of this.nodeEls.values()) {
       const n = this.model.nodes.get(e.n.id);
       e.n = n;
       let tw = 0;
       try { tw = e.label.getComputedTextLength(); } catch { tw = 0; }
+      if (tw <= 4) this._measured = false;
       if (tw > 4) n.w = Math.max(88, Math.ceil(tw + 27 + 16));
       e.bg.setAttribute('width', n.w); e.bg.setAttribute('height', n.h);
       e.cov.setAttribute('d', pillPath(n.w, n.h));
@@ -399,6 +401,7 @@ export class PositionGraph {
     if (!this.model) return;
     const { w, h } = this._size();
     if (w < 10 || h < 10) return;
+    if (!this._measured && !this.mini) { this._syncNodeWidths(); this._buildEdges(); this._updateNodes(); this._refreshHL(); }
     if (force || !this.userMoved) { const v = this._fitView(); this.fitK = v.k; this.view = v; this._apply(); }
     else { this.fitK = this._fitView().k; this._clamp(this.view); this._apply(); }
   }

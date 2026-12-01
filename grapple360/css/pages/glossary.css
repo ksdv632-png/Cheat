@@ -1,0 +1,40 @@
+/* Словник */
+.gl-toolbar { margin-bottom: 14px; }
+.gl-search { position: relative; display: flex; align-items: center; max-width: 560px; }
+.gl-search > .g-icon { position: absolute; left: 14px; color: var(--muted); pointer-events: none; }
+.gl-input { padding-left: 42px; padding-right: 40px; height: 44px; -webkit-appearance: none; appearance: none; }
+.gl-input::-webkit-search-cancel-button { display: none; }
+.gl-clear { position: absolute; right: 6px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); border-radius: 50%; cursor: pointer; }
+.gl-clear[hidden] { display: none; }
+.gl-cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.gl .chip { min-height: 36px; }
+.gl .chip .dot { background: var(--c); }
+.gl .chip .n { padding: 0 6px; border-radius: 999px; background: var(--surface-3); color: var(--muted); font-size: 0.72rem; font-weight: 800; }
+.gl .chip.small { min-height: 30px; padding: 3px 10px; font-size: 0.8rem; text-decoration: none; }
+.gl-count { min-height: 1.4em; margin-bottom: 8px; font-weight: 700; color: var(--text-2); font-size: 0.92rem; }
+
+.gl-letters { position: sticky; top: var(--topbar-h); z-index: 15; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 18px; padding: 8px 16px;
+  background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); }
+.gl-letter-btn { flex: none; min-width: 40px; height: 40px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; font-weight: 800; cursor: pointer; }
+.gl-letter-btn:hover:not(:disabled) { border-color: var(--accent); }
+.gl-letter-btn:disabled { opacity: 0.3; cursor: default; }
+.gl-letter-btn[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.gl-letter { margin-bottom: 30px; scroll-margin-top: 120px; }
+.gl-letter-h { font-family: var(--font-display); color: var(--accent); font-size: 2rem; margin: 0 0 12px; }
+.gl-terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+.term { --c: var(--accent); position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--c); border-radius: var(--radius); scroll-margin-top: 130px; }
+.term.flash { animation: gl-flash 2.2s var(--ease); }
+@keyframes gl-flash { 0%, 60% { box-shadow: 0 0 0 3px var(--accent), var(--glow); } 100% { box-shadow: none; } }
+.term-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.term-title { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 1.15rem; }
+.term-en { font-size: 0.85rem; font-weight: 600; color: var(--muted); font-style: italic; }
+.term-copy { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); border-radius: 50%; cursor: pointer; margin: -6px -8px 0 0; }
+.term-copy:hover { background: var(--surface-3); color: var(--text); }
+.term-cat { align-self: flex-start; }
+.term-def { margin: 0; color: var(--text-2); }
+.term-also { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.term-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.term-lbl { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-right: 2px; }
+.gl-empty { display: grid; justify-items: center; gap: 6px; }
+@media (max-width: 700px) { .gl-letters { top: var(--topbar-h); } }

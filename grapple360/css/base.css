@@ -76,3 +76,13 @@ button { font: inherit; color: inherit; }
 .toast.good { border-color: var(--good); } .toast.bad { border-color: var(--bad); } .toast.gold { border-color: var(--warn); box-shadow: 0 0 30px rgba(255, 210, 63, 0.25); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+/* Верхня панель: не переносити текст чіпів, скорочувати на вужчих екранах */
+.xp-chip, .xp-chip * , .top-actions .btn, .top-actions .btn * { white-space: nowrap; }
+.xp-chip { flex: none; }
+.top-actions { flex: none; }
+.nav a { padding: 8px 10px; }
+@media (max-width: 1280px) { .search-label, .top-actions .kbd { display: none; } .nav a .g-icon { display: none; } }
+.nav { min-width: 0; flex: 0 1 auto; }
+.nav a { font-size: 0.88rem; padding: 8px 9px; gap: 6px; }
+@media (max-width: 1500px) and (min-width: 921px) { .nav a .g-icon { display: none; } .brand span:last-child { font-size: 1.05rem; } }

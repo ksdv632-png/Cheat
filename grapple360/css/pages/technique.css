@@ -8,16 +8,17 @@ html.tp-lock, html.tp-lock body { overflow: hidden; }
 .tp-crumbs a { display: inline-flex; align-items: center; gap: 2px; color: var(--text-2); font-weight: 700; }
 .tp-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
 .tp-titles { min-width: 0; flex: 1 1 360px; }
-.tp-titles h1 { font-size: clamp(1.55rem, 3.4vw, 2.5rem); margin: 0 0 4px; overflow-wrap: anywhere; }
+.tp-titles h1 { font-size: clamp(1.5rem, 2.8vw, 2.1rem); margin: 0 0 4px; overflow-wrap: anywhere; }
 .tp-en { color: var(--muted); font-weight: 700; letter-spacing: 0.01em; font-size: clamp(0.95rem, 1.6vw, 1.1rem); }
 .tp-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .tp-actions .btn { min-height: 42px; }
 .tp-fav[aria-pressed="true"] { color: var(--warn); border-color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--surface-2)); }
-.tp-badges { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin-top: 14px; }
+.tp-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 28px; margin-top: 12px; }
+.tp-badges { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
 .tp-belt { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.86rem; color: var(--text-2); }
 .tp-diff { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 0.82rem; font-weight: 700; }
 .tp-diff small { font-size: 0.8rem; }
-.tp-route { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; margin-top: 12px; }
+.tp-route { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
 .tp-route-l { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .tp-route-arrow { color: var(--accent); display: inline-flex; }
 .tp-pos { min-height: 38px; color: var(--text); }
@@ -40,7 +41,7 @@ html.tp-lock, html.tp-lock body { overflow: hidden; }
 .tp-col-r .tp-steps { overflow-y: auto; min-height: 0; padding: 2px 4px 2px 0; scrollbar-width: thin; }
 
 .tp-stage { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); box-shadow: var(--shadow-1); overflow: hidden; }
-.tp-viewport { aspect-ratio: 16 / 10; width: 100%; max-height: 72vh; border-radius: 0; }
+.tp-viewport { aspect-ratio: 16 / 10; width: 100%; max-height: 66vh; border-radius: 0; }
 .tp-viewport canvas { cursor: grab; }
 .skeleton-load { flex-direction: column; gap: 14px; }
 .tp-loader { display: flex; gap: 8px; }
@@ -273,17 +274,24 @@ html.tp-lock, html.tp-lock body { overflow: hidden; }
 }
 @media (max-width: 899px) {
   .tp-page { padding-top: 12px; padding-bottom: 48px; }
-  .tp-main { display: flex; flex-direction: column; gap: 12px; }
-  .tp-col-l, .tp-col-r { display: contents; }
-  .tp-stage { order: 1; border-radius: var(--radius); }
-  .tp-col-r .tp-now { order: 2; }
-  .tp-accs-slot { order: 3; }
-  .tp-col-r .tp-steps { order: 4; overflow: visible; max-height: none; }
-  .tp-text-only .tp-col-r .tp-textmode { order: 2; }
+  /* усе в одну колонку; порядок: назва → в'юпорт+пульт → крок → камери → прогрес → кроки → мета */
+  .tp-page { display: flex; flex-direction: column; gap: 12px; }
+  .tp-head, .tp-title-row, .tp-main, .tp-col-l, .tp-col-r { display: contents; }
+  .tp-crumbs { display: none; }
+  .tp-titles { order: 1; flex: none; }
+  .tp-stage { order: 2; border-radius: var(--radius); }
+  .tp-col-r .tp-now { order: 3; }
+  .tp-accs-slot { order: 4; }
+  .tp-actions { order: 5; }
+  .tp-col-r .tp-steps { order: 6; overflow: visible; max-height: none; }
+  .tp-meta { order: 7; margin-top: 4px; }
+  .tp-info { order: 8; }
+  .tp-related { order: 9; }
+  .tp-prevnext { order: 10; }
+  .tp-text-only .tp-col-r .tp-textmode { order: 3; }
   .tp-info { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
   .tp-two { grid-template-columns: minmax(0, 1fr); }
   .tp-viewport { aspect-ratio: 5 / 5.4; max-height: 62vh; }
-  .tp-title-row { gap: 12px; }
   .tp-actions { width: 100%; }
   .tp-actions .tp-seg.status { order: 3; width: 100%; }
   .tp-actions .tp-seg.status button { flex: 1 1 0; padding: 6px 6px; }

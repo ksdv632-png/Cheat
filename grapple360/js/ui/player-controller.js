@@ -95,10 +95,9 @@ export class Controller {
     let step = parseInt(query.step, 10);
     step = Number.isFinite(step) ? Math.min(Math.max(step - 1, 0), this.n - 1) : 0;
     const view = VALID_VIEWS.includes(query.view) ? query.view : null;
-    p.setOption('ghost', s.ghost); p.setOption('xray', s.xray); p.setOption('labels', s.labels);
-    p.setOption('arrows', s.arrows); p.setOption('highlights', s.highlights); p.setOption('follow', s.follow);
     p.setSpeed(s.speed); p.setLoop(s.loop); p.setMode('auto');
     p.load(this.tech, { mirror, step, view });
+    for (const k of ['ghost', 'xray', 'labels', 'arrows', 'highlights', 'follow']) p.setOption(k, s[k]);
     p.setTrails(TRAIL_MODES[s.trails].list);
     this.stage.controls.autoRotate = s.autoRotate;
     s.mirror = mirror; s.active = p.active < 0 ? step : p.active; s.duration = p.duration; s.time = p.time;

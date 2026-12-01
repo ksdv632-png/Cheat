@@ -101,7 +101,7 @@ function buildHead(tech, getCtrl) {
       h('div.tp-titles', h('h1', tech.name.uk), h('div.tp-en', tech.name.en)),
       h('div.tp-actions', favBtn, h('div.tp-seg.status', { role: 'group', 'aria-label': 'Мій прогрес' }, stBtns), shareBtn),
     ),
-    badges, route,
+    h('div.tp-meta', badges, route),
   );
   return { el, destroy: () => offs.forEach((f) => f && f()) };
 }

@@ -266,7 +266,7 @@ export async function mount(el, { query = {} } = {}) {
       }
       if (groups.length > 1) {
         jump.hidden = false;
-        jump.append(h('span.lib-jump-label', 'Перейти:'), groups.map(([c, arr]) => h('button.lib-jump-btn', { type: 'button', style: `--c:${c.color}`, onclick: () => goto(c.id) }, h('i.dot'), c.uk, h('span.n', String(arr.length)))));
+        jump.append(h('span.lib-jump-label', 'Перейти:'), ...groups.map(([c, arr]) => h('button.lib-jump-btn', { type: 'button', style: `--c:${c.color}`, onclick: () => goto(c.id) }, h('i.dot'), c.uk, h('span.n', String(arr.length)))));
       }
     } else {
       results.append(h('div.lib-grid', res.map(cardFor)));

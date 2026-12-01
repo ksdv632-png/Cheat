@@ -88,3 +88,16 @@ export function halfGuardPair() {
     },
   };
 }
+
+/**
+ * B лежить на спині, ноги зігнуті до грудей (коліна біля грудей). phi — поворот таза ногами в бік -Z;
+ * y/pitch — висота таза та нахил (для «штабеля» таз піднято, спина закруглена); lift — висота стоп над тазом.
+ */
+export function bFold({ phi = 0, x = 0.14, y = 0.2, pitch = -100, chest = 16, lift = 0.58, spread = 0.1 } = {}) {
+  return {
+    pelvis: [x, y, 0], rot: [90 + phi, pitch, 0], chest: [0, chest, -phi], head: [0, 14, 0],
+    handL: { local: [0.12, -0.1, 0.3] }, handR: { local: [-0.12, -0.1, 0.3] },
+    footL: { local: [spread, -0.12, lift] }, footR: { local: [-spread, -0.12, lift] },
+    elbowL: 'out-down', elbowR: 'out-down', kneeL: 'up-out', kneeR: 'up-out', toeL: null, toeR: null,
+  };
+}
