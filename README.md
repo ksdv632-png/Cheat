@@ -11,3 +11,6 @@
 
 ## Публікація
 На GitHub: Settings → Pages → Deploy from branch → потрібна гілка, коренева папка.
+
+## Android-застосунок (APK)
+Workflow `.github/workflows/android.yml` збирає APK обох ігор (Capacitor). Після кожного push: вкладка **Actions** → останній запуск → розділ **Artifacts** → завантажити `farm-life-apk` або `99-nights-forest-apk`, розпакувати ZIP і встановити `app-debug.apk` на Android (дозвольте встановлення з невідомих джерел).
