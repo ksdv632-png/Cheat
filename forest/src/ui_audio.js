@@ -657,6 +657,7 @@ filter:brightness(1.12)}
 /* ---------- МЕНЮ ---------- */
 #nf-menu{position:absolute;inset:0;pointer-events:auto;overflow:hidden;background:#05070b;z-index:5}
 #nf-menu .layer{position:absolute;inset:0;pointer-events:none}
+#nf-menu .layer.nf-forest,#nf-menu .layer.nf-fog,#nf-menu .layer.nf-glow{top:auto}
 .nf-sky{background:linear-gradient(180deg,#03050a 0%,#07101a 38%,#0f1c24 62%,#1d1a16 82%,#2a1a0f 100%)}
 .nf-stars,.nf-stars2{position:absolute;left:0;top:0;width:2px;height:2px;border-radius:50%;background:transparent}
 .nf-stars{animation:nfTw 5s ease-in-out infinite}.nf-stars2{animation:nfTw 7s ease-in-out -3s infinite}
@@ -665,36 +666,39 @@ filter:brightness(1.12)}
 background:radial-gradient(circle at 36% 34%,#fffbe8,#e9e2c3 45%,#b8b394 100%);
 box-shadow:0 0 40px 10px rgba(235,230,200,.22),0 0 140px 50px rgba(150,170,210,.14);opacity:.92}
 .nf-moon::after{content:'';position:absolute;left:46%;top:52%;width:20px;height:16px;border-radius:50%;background:rgba(120,115,95,.28);box-shadow:-24px -18px 0 -3px rgba(120,115,95,.2),14px 14px 0 -5px rgba(120,115,95,.18)}
-.nf-fog{position:absolute;left:-50%;width:200%;height:46%;background:
+.nf-fog{position:absolute;top:auto;left:-50%;width:200%;height:46%;background:
 radial-gradient(ellipse 28% 38% at 14% 55%,rgba(150,170,185,.20),transparent 70%),
 radial-gradient(ellipse 24% 34% at 40% 50%,rgba(150,170,185,.16),transparent 70%),
 radial-gradient(ellipse 30% 40% at 66% 58%,rgba(150,170,185,.20),transparent 70%),
 radial-gradient(ellipse 22% 30% at 88% 50%,rgba(150,170,185,.15),transparent 70%)}
-.nf-fog.a{bottom:20%;animation:nfFog 70s linear infinite}
+.nf-fog.a{bottom:14%;animation:nfFog 70s linear infinite}
 .nf-fog.b{bottom:6%;opacity:.8;animation:nfFog 48s linear infinite reverse}
 .nf-fog.c{bottom:-6%;opacity:.7;animation:nfFog 36s linear infinite}
 @keyframes nfFog{from{transform:translateX(0)}to{transform:translateX(25%)}}
-.nf-forest{position:absolute;left:0;bottom:0;width:100%;height:62%}
+.nf-forest{position:absolute;left:0;top:auto;bottom:0;width:100%;height:62%}
 .nf-forest svg{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block}
-.nf-forest.far{opacity:.7;height:56%;bottom:14%;filter:blur(.6px)}
-.nf-forest.mid{height:50%;bottom:6%}
-.nf-forest.near{height:42%;bottom:-2%}
+.nf-forest.far{opacity:.85;height:50%}
+.nf-forest.mid{height:62%}
+.nf-forest.near{height:78%}
 .nf-forest.sway svg{transform-origin:50% 100%;animation:nfSway 9s ease-in-out infinite}
 @keyframes nfSway{0%,100%{transform:skewX(-.25deg)}50%{transform:skewX(.3deg)}}
 .nf-glow{position:absolute;left:50%;bottom:-12%;width:120vmax;height:70vmax;margin-left:-60vmax;
 background:radial-gradient(ellipse at 50% 70%,rgba(255,140,50,.5) 0%,rgba(255,110,30,.22) 22%,rgba(200,70,20,.08) 42%,transparent 62%);
 animation:nfFlick 2.6s ease-in-out infinite;mix-blend-mode:screen}
 @keyframes nfFlick{0%,100%{opacity:.85;transform:scale(1)}18%{opacity:1;transform:scale(1.03)}33%{opacity:.78}52%{opacity:.98;transform:scale(1.015)}70%{opacity:.82}85%{opacity:1}}
-.nf-fire{position:absolute;left:50%;bottom:calc(3% + 4px);width:70px;height:96px;margin-left:-35px}
+.nf-fire{position:absolute;left:50%;bottom:calc(4% + 4px);width:90px;height:124px;margin-left:-45px}
 .nf-fire i{position:absolute;bottom:0;left:50%;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;transform-origin:50% 100%}
-.nf-fire i:nth-child(1){width:46px;height:78px;margin-left:-23px;background:radial-gradient(ellipse at 50% 80%,#ffd27a,#ff8a2a 55%,rgba(220,60,10,.0) 100%);animation:nfF1 .9s ease-in-out infinite}
-.nf-fire i:nth-child(2){width:30px;height:56px;margin-left:-26px;background:radial-gradient(ellipse at 50% 80%,#fff3c4,#ffb040 60%,transparent 100%);animation:nfF2 .7s ease-in-out infinite}
-.nf-fire i:nth-child(3){width:26px;height:46px;margin-left:2px;background:radial-gradient(ellipse at 50% 80%,#ffe9a8,#ff9a30 60%,transparent 100%);animation:nfF2 .6s ease-in-out -.3s infinite}
-.nf-fire i:nth-child(4){width:16px;height:30px;margin-left:-8px;background:radial-gradient(ellipse at 50% 85%,#fff,#ffe08a 60%,transparent);animation:nfF1 .5s ease-in-out infinite}
-.nf-fire b{position:absolute;bottom:-4px;left:-20px;width:110px;height:12px;background:radial-gradient(#1a0f08 45%,transparent 72%);border-radius:50%}
+.nf-fire i:nth-child(1){width:60px;height:104px;margin-left:-30px;background:radial-gradient(ellipse at 50% 80%,#ffd27a,#ff8a2a 55%,rgba(220,60,10,.0) 100%);animation:nfF1 .9s ease-in-out infinite}
+.nf-fire i:nth-child(2){width:38px;height:74px;margin-left:-34px;background:radial-gradient(ellipse at 50% 80%,#fff3c4,#ffb040 60%,transparent 100%);animation:nfF2 .7s ease-in-out infinite}
+.nf-fire i:nth-child(3){width:34px;height:62px;margin-left:2px;background:radial-gradient(ellipse at 50% 80%,#ffe9a8,#ff9a30 60%,transparent 100%);animation:nfF2 .6s ease-in-out -.3s infinite}
+.nf-fire i:nth-child(4){width:20px;height:40px;margin-left:-10px;background:radial-gradient(ellipse at 50% 85%,#fff,#ffe08a 60%,transparent);animation:nfF1 .5s ease-in-out infinite}
+.nf-fire b{position:absolute;bottom:-4px;left:0;width:90px;height:14px;display:block}
+#nf-menu .nf-fire b{overflow:visible}
+.nf-fire b::before,.nf-fire b::after{content:'';position:absolute;left:50%;bottom:3px;width:74px;height:10px;margin-left:-37px;border-radius:5px;background:linear-gradient(180deg,#6a4220,#2c1a0c);box-shadow:0 0 8px rgba(255,120,30,.5)}
+.nf-fire b::before{transform:rotate(12deg)}.nf-fire b::after{transform:rotate(-12deg)}
 @keyframes nfF1{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.92,1.1) skewX(3deg)}60%{transform:scale(1.05,.93) skewX(-3deg)}}
 @keyframes nfF2{0%,100%{transform:scale(1,1) skewX(0)}40%{transform:scale(1.1,.9) skewX(-4deg)}75%{transform:scale(.9,1.12) skewX(3deg)}}
-.nf-spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffc06a;box-shadow:0 0 6px 2px rgba(255,150,50,.8);bottom:calc(3% + 60px);opacity:0;animation:nfSpark 3.6s ease-out infinite}
+.nf-spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffc06a;box-shadow:0 0 6px 2px rgba(255,150,50,.8);bottom:calc(4% + 70px);opacity:0;animation:nfSpark 3.6s ease-out infinite}
 @keyframes nfSpark{0%{opacity:0;transform:translate(0,0) scale(1)}10%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-210px) scale(.3)}}
 .nf-ff{position:absolute;width:4px;height:4px;border-radius:50%;background:#e9f6a0;box-shadow:0 0 10px 3px rgba(210,240,120,.6);opacity:0;animation:nfFF 11s ease-in-out infinite}
 @keyframes nfFF{0%,100%{opacity:0;transform:translate(0,0)}15%{opacity:.9}50%{opacity:.6;transform:translate(var(--dx),var(--dy))}85%{opacity:.9}}
@@ -834,14 +838,14 @@ border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.65),inset 0 0 20p
 .nf-tod i{position:absolute;top:-4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff6d6;box-shadow:0 0 8px 2px rgba(255,230,160,.9);border:1px solid #6b4a22}
 .nf-tr{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:clamp(190px,22vw,260px);display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .nf-fireb{padding:9px 12px;border-radius:8px;background:linear-gradient(180deg,rgba(40,28,17,.9),rgba(16,11,6,.88));border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.65)}
-.nf-fireb .r1{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:13px;letter-spacing:.08em;color:var(--ink)}
+.nf-fireb .r1{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:12px;letter-spacing:.04em;color:var(--ink);white-space:nowrap}
 .nf-fireb .fi{width:20px;height:20px;color:#ff9a3a;filter:drop-shadow(0 0 6px rgba(255,140,50,.9));animation:nfFi 1.2s ease-in-out infinite}
 .nf-fireb .fi svg{width:100%;height:100%;fill:currentColor}
 @keyframes nfFi{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.14) rotate(3deg)}}
 .nf-fireb.out .fi{color:#555;filter:none;animation:none}
 .nf-fireb.out .r1{color:#f08a80}
 .nf-pips{display:flex;gap:3px;margin-left:auto}
-.nf-pips i{width:9px;height:9px;transform:rotate(45deg);border:1px solid #5a3a1c;background:#1b120a}
+.nf-pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid #5a3a1c;background:#1b120a}
 .nf-pips i.on{background:var(--ember);border-color:#ffd283;box-shadow:0 0 8px var(--ember)}
 .nf-fireb .fb{position:relative;height:9px;border-radius:5px;margin-top:7px;background:#0b0704;border:1px solid #4b3520;overflow:hidden}
 .nf-fireb .fb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#8c3b0e,#ffb04a);transition:width .3s}
@@ -970,6 +974,25 @@ body.nf-touch .nf-tr{top:calc(max(10px,env(safe-area-inset-top)) + 4px);right:70
 body.nf-touch .nf-toasts{bottom:auto;top:90px;left:14px;right:auto;align-items:flex-start}
 .nf-end .st b{font-size:22px}.nf-end h1{font-size:clamp(28px,9vh,60px)}
 }
+
+.nf-how p+h3,.nf-how ul+h3{margin-top:14px}
+.nf-banner{top:34%}
+body.nf-touch .nf-obj span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.nf-touch .nf-tl{width:136px}
+@media (orientation:portrait){
+body.nf-touch .nf-tc{left:auto;right:60px;transform:none;width:124px}
+body.nf-touch .nf-tr{left:14px!important;right:60px!important;width:auto!important;top:calc(max(10px,env(safe-area-inset-top)) + 150px)!important}
+body.nf-touch .nf-boss{left:14px;right:60px;width:auto;transform:none;top:calc(max(10px,env(safe-area-inset-top)) + 300px)}
+body.nf-touch .nf-toasts{top:calc(max(10px,env(safe-area-inset-top)) + 330px)!important;bottom:auto!important;left:14px!important;right:auto!important;align-items:flex-start}
+}
+@media (orientation:landscape){
+body.nf-touch .nf-tl{width:150px}
+body.nf-touch .nf-tr{top:calc(max(10px,env(safe-area-inset-top)) + 4px)!important;right:62px!important;left:auto!important;width:180px!important}
+body.nf-touch .nf-toasts{top:112px!important;bottom:auto!important;left:14px!important;right:auto!important;align-items:flex-start}
+body.nf-touch .nf-boss{top:84px}
+}
+.nf-end{background:radial-gradient(ellipse at 50% 50%,rgba(20,0,0,.8),rgba(0,0,0,.97))}
+.nf-end.win{background:radial-gradient(ellipse at 50% 70%,rgba(255,180,70,.32),rgba(8,6,2,.97) 70%)}
 @media (prefers-reduced-motion:reduce){#nf-ui *{animation-duration:0s!important}}
 `;
 
@@ -1101,11 +1124,11 @@ function buildMenu() {
   const ls = L(); ls.appendChild(s1); ls.appendChild(s2);
   L('', '<div class="nf-moon"></div>');
   L('nf-fog a');
-  L('nf-forest far sway', forestSVG(7, 26, 150, 330, '#0d1a22'));
+  L('nf-forest far sway', forestSVG(7, 30, 110, 240, '#10202a'));
   L('nf-fog b');
-  L('nf-forest mid sway', forestSVG(23, 17, 190, 380, '#080f14', 150));
+  L('nf-forest mid sway', forestSVG(23, 18, 170, 330, '#091117', 170));
   L('nf-glow');
-  L('nf-forest near', forestSVG(61, 9, 260, 400, '#030608', 190));
+  L('nf-forest near', forestSVG(61, 9, 250, 400, '#030608', 230));
   L('nf-fog c');
   const fire = L('', '<div class="nf-fire"><b></b><i></i><i></i><i></i><i></i></div>');
   const r = rng(5);
@@ -1373,9 +1396,9 @@ function startGame(newGame) {
 let endEl = null;
 function showEnd(win, info) {
   if (endEl) endEl.remove();
-  exitLock(); endShown = true; closePanelSilent();
+  exitLock(); endShown = true; closePanelSilent(); hudEl.classList.add('nf-hide');
   const S = NF.state || {};
-  const night = (info && info.night) || S.night || 1;
+  const night = win ? (NF.cfg.maxNights || 99) : ((info && info.night) || S.night || 1);
   const e = el('div', 'nf-end' + (win ? ' win' : ''));
   const reason = win ? 'Світанок розганяє останні тіні. Ліс відпускає тебе, і діти знову сміються біля теплого вогню.' : ((info && info.reason) || 'Темрява забрала тебе.');
   e.innerHTML = '<div class="in"><h1>' + (win ? 'СВІТАНОК<br>ПРИЙШОВ' : 'ТЕМРЯВА<br>ПОГЛИНУЛА ТЕБЕ') + '</h1><div class="nf-orn"><span></span></div><div class="rs">' + reason + '</div>' +
@@ -1404,7 +1427,7 @@ function buildTouch() {
   const zl = el('div', 'nf-tz l'), js = el('div', 'nf-js', '<div class="kn"></div>'), kn = $('.kn', js);
   touchEl.appendChild(zl); touchEl.appendChild(js);
   const place = (x, y) => { js.style.left = x + 'px'; js.style.top = y + 'px'; };
-  const home = () => { const r = zl.getBoundingClientRect(); place(Math.max(80, r.left + 90), r.bottom - 150 - 56); js.classList.remove('on'); kn.style.transform = ''; };
+  const home = () => { const ih = window.innerHeight, land = window.innerWidth > ih; place(land ? 100 : 84, ih - 66 - (land ? 14 : 92)); js.classList.remove('on'); kn.style.transform = ''; };
   UI._joyHome = home;
   let jid = null, ox = 0, oy = 0; const R = 56;
   zl.addEventListener('pointerdown', function (e) {
@@ -1448,6 +1471,7 @@ function updateTouchVis() {
   const show = !menuOpen && !endShown && !panelId;
   touchEl.classList.toggle('nf-hide', !show);
   if (show && UI._joyHome) UI._joyHome();
+  if (!show) { const i = NF.input; if (i) i.held && (i.held.attack = false); }
   if (!show) { const i = NF.input; if (i && i.move) { i.move.x = 0; i.move.y = 0; } }
 }
 

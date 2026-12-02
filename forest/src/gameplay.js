@@ -57,7 +57,7 @@ const TUNE = {
   spawnRMin: 45, spawnRMax: 70,
   caps: { low: 6, medium: 10, high: 14 },
   // сон
-  threatBase: 12, threatPerNight: 2.15, bossThreatMul: 1.35, sleepDmgScale: 48,
+  threatBase: 14, threatPerNight: 2.55, bossThreatMul: 1.35, sleepDmgScale: 48,
   sleepMinHunger: 40,
   // бій
   critChance: 0.1,
@@ -109,8 +109,8 @@ const TORCH_TIME = 110;       // секунд горіння одного смо
 const SPEAR_IRON_MUL = 1.55;  // залізний наконечник
 
 const FIRE_R    = [9, 12, 15, 19, 24];
-const FIRE_MAX  = [100, 160, 240, 340, 460];
-const FIRE_BURN = [0.50, 0.62, 0.78, 0.98, 1.20];
+const FIRE_MAX  = [160, 220, 300, 400, 520];
+const FIRE_BURN = [0.40, 0.52, 0.68, 0.88, 1.12];
 const FIRE_COST = {                  // ключ — цільовий рівень
   2: { wood: 10, stone: 4 },
   3: { wood: 16, stone: 12 },
@@ -287,8 +287,8 @@ function feedFire() {
   for (let i = 0; i < 4; i++) {
     const room = f.maxFuel - f.fuel;
     let id = null;
-    if (count('coal') > 0 && room >= TUNE.fuelPerCoal * 0.7) id = 'coal';
-    else if (count('wood') > 0 && room >= 5) id = 'wood';
+    if (count('wood') > 0 && room >= 5) id = 'wood';          // вугілля берегти для апгрейдів: палимо лише коли немає дров
+    else if (count('coal') > 0 && room >= TUNE.fuelPerCoal * 0.7) id = 'coal';
     if (!id) break;
     if (addFuel(id, 1)) added++; else break;
   }
@@ -630,7 +630,7 @@ function attack() {
   if (S.stamina < sta * 0.4) { if (!toastGate.sta || toastGate.sta < S.stats.playTime - 3) { toast('Бракує сил — відсапайтесь.'); toastGate.sta = S.stats.playTime; } return false; }
   const staMul = S.stamina >= sta ? 1 : 0.6;
   S.stamina = Math.max(0, S.stamina - sta);
-  atkCd = w.cd; atkRecent = 0.9;
+  atkCd = w.cd; atkRecent = 0.6;
   const kind = hits.length ? 'attack' : (nodeTarget ? ((nodeTable(nodeTarget.node.type) === 'tree') ? 'chop' : (nodeTarget.node.type === 'rock' || nodeTarget.node.type === 'ore') ? 'mine' : 'gather') : 'attack');
   NF.emit('swing', { held: S.held, kind });
   sfx('swing', p);
@@ -790,7 +790,7 @@ function computeTod() {
     case 'day':  t = 0.25 + f * 0.45; break;     // 0.25 → 0.70
     case 'dusk': t = 0.70 + f * 0.10; break;     // 0.70 → 0.80
     case 'night': t = 0.80 + f * 0.40; break;    // 0.80 → 1.20
-    default: t = 0.20 + f * 0.05 + 1 - 1; t = 1.20 + f * 0.05; break;
+    default: t = 1.20 + f * 0.05; break;   // 0.20 → 0.25
   }
   return t % 1;
 }
@@ -871,7 +871,6 @@ function spawnOne(q) {
     if (q.boss) {
       m.boss = true;
       if (q.final) { m.hp = (m.hp || 100) * 2.2; m.maxHp = m.hp; m.dmg = (m.dmg || 20) * 1.4; m.final = true; }
-      S.stats.bosses = S.stats.bosses;
       sfx('roar');
       toast(q.final ? 'Володар лісу прокинувся! Він іде до вашого багаття!' : 'Рогатий виходить із темряви!');
       NF.emit('boss', { type: q.type, final: !!q.final, night: S.night });
@@ -903,7 +902,7 @@ function beginDawn(slept) {
   NF.emit('night:end', n);
   sfx('dawn');
   if (n >= NF.cfg.maxNights) { win(); return; }
-  dawnClearT = slept ? 0 : 7;
+  dawnClearT = slept ? 0 : 5;
   if (slept) { try { if (NF.monsters && NF.monsters.clear) NF.monsters.clear(); } catch (e) {} }
   // віхи: нагороди
   const ms = MILESTONES[n];
@@ -1235,13 +1234,13 @@ function setupInteractables() {
   if (!NF.core || typeof NF.core.addInteractable !== 'function') return;
   const fp = S.fire.pos;
   const mk = (dx, dz) => V3(fp.x + dx, fp.y, fp.z + dz);
-  regInteractable({ pos: mk(0, 0), radius: 2.6, label: 'Підкинути паливо', action: () => { feedFire(); }, enabled: () => !S.over });
-  regInteractable({ pos: mk(1.4, 1.0), radius: 1.6, label: 'Приготувати м\'ясо', action: () => { craft('cooked_meat'); }, enabled: () => !S.over && count('meat') > 0 && S.fire.burning });
-  regInteractable({ pos: mk(-1.4, 1.0), radius: 1.6, label: 'Покращити багаття', action: () => { craft('fire_up'); }, enabled: () => !S.over && S.fire.level < 5 });
+  regInteractable({ _k: 'feed', pos: mk(0, 0), radius: 2.6, label: 'Підкинути паливо', action: () => { feedFire(); }, enabled: () => !S.over });
+  regInteractable({ _k: 'cook', pos: mk(1.4, 1.0), radius: 1.6, label: 'Приготувати м\'ясо', action: () => { craft('cooked_meat'); }, enabled: () => !S.over && count('meat') > 0 && S.fire.burning });
+  regInteractable({ _k: 'up', pos: mk(-1.4, 1.0), radius: 1.6, label: 'Покращити багаття', action: () => { craft('fire_up'); }, enabled: () => !S.over && S.fire.level < 5 });
   const tp = (NF.world && NF.world.tentPos) ? posOf(NF.world.tentPos) : null;
   const cp = campPos();
   const tentPos = tp ? V3(tp.x, tp.y || 0, tp.z) : V3(cp.x - 4.2, heightAt(cp.x - 4.2, cp.z - 3), cp.z - 3);
-  regInteractable({ pos: tentPos, radius: 3.6, label: 'Спати в наметі', action: () => { sleep(); }, enabled: () => !S.over });
+  regInteractable({ _k: 'tent', pos: tentPos, radius: 3.6, label: 'Спати в наметі', action: () => { sleep(); }, enabled: () => !S.over });
   const camps = NF.world && NF.world.camps;
   if (Array.isArray(camps)) camps.forEach((c, i) => {
     const cpos = posOf(c); if (!cpos) return;
@@ -1252,9 +1251,9 @@ function refreshLabels() {
   const f = S.fire;
   for (const it of myInteractables) {
     if (!it) continue;
-    if (it.pos && it.radius === 2.6) it.label = 'Підкинути паливо (' + count('wood') + ' 🪵' + (count('coal') ? ', ' + count('coal') + ' ⚫' : '') + ') — ' + Math.round(f.fuel) + '/' + f.maxFuel;
-    else if (it.radius === 1.6 && it.label.indexOf('Покращ') === 0 || (it.radius === 1.6 && it.label.indexOf('Рівень') === 0)) it.label = f.level < 5 ? 'Покращити багаття до рівня ' + (f.level + 1) + ' (' + costText(FIRE_COST[f.level + 1]) + ')' : 'Багаття: максимум';
-    else if (it.radius === 3.6) {
+    if (it._k === 'feed') it.label = 'Підкинути паливо (' + count('wood') + ' 🪵' + (count('coal') ? ', ' + count('coal') + ' ⚫' : '') + ') — ' + Math.round(f.fuel) + '/' + f.maxFuel;
+    else if (it._k === 'up') it.label = f.level < 5 ? 'Покращити багаття до рівня ' + (f.level + 1) + ' (' + costText(FIRE_COST[f.level + 1]) + ')' : 'Багаття: максимум';
+    else if (it._k === 'tent') {
       const c = canSleep();
       it.label = (S.phase === 'night' || S.phase === 'dusk') ? (c.ok ? 'Спати до ранку' : 'Спати (недоступно)') : 'Намет (спати можна ввечері)';
     }

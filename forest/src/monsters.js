@@ -104,12 +104,12 @@ const MAT = {};
 function mat(name, make) { return MAT[name] || (MAT[name] = make()); }
 const M = {
   fur: () => mat('fur', () => new TH.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0, emissive: 0x15120f })),
-  shade: () => mat('shade', () => new TH.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0, emissive: 0x2a1a48, emissiveIntensity: 0.9 })),
+  shade: () => mat('shade', () => new TH.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0, emissive: 0x150c26, emissiveIntensity: 0.8 })),
   shadeFace: () => mat('shadeFace', () => new TH.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.6, emissive: 0x9aa2c4, emissiveIntensity: 0.55 })),
-  cloth: () => mat('cloth', () => new TH.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, emissive: 0x1d1236, emissiveIntensity: 0.9, transparent: true, opacity: 0.78, side: TH.DoubleSide, depthWrite: false })),
-  aura: () => mat('aura', () => new TH.MeshBasicMaterial({ color: 0x5b3ca8, transparent: true, opacity: 0.3, side: TH.BackSide, depthWrite: false, blending: TH.AdditiveBlending, fog: true })),
+  cloth: () => mat('cloth', () => new TH.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, emissive: 0x0f0a1c, emissiveIntensity: 0.8, transparent: true, opacity: 0.8, side: TH.DoubleSide, depthWrite: false })),
+  aura: () => mat('aura', () => new TH.MeshBasicMaterial({ color: 0x5b3ca8, transparent: true, opacity: 0.13, side: TH.BackSide, depthWrite: false, blending: TH.AdditiveBlending, fog: true })),
   bark: () => mat('bark', () => new TH.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, metalness: 0, emissive: 0x17120c })),
-  bone: () => mat('bone', () => new TH.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.75, metalness: 0, emissive: 0x20323c, emissiveIntensity: 0.8 })),
+  bone: () => mat('bone', () => new TH.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.75, metalness: 0, emissive: 0x20323c, emissiveIntensity: 0.55 })),
   void: () => mat('void', () => new TH.MeshBasicMaterial({ color: 0x000000 })),
   flash: () => mat('flash', () => new TH.MeshBasicMaterial({ color: 0xff7a60 })),
   eye: (hex) => mat('eye' + hex, () => new TH.MeshBasicMaterial({ color: hex })),
@@ -156,34 +156,32 @@ const WOLF_V = [
 function buildWolf(variant) {
   const V = WOLF_V[variant % 4];
   const root = new TH.Group(); root.name = 'root';
-  const rig = node('rig', root), body = node('body', rig, 0, 0.9, 0);
+  const rig = node('rig', root), body = node('body', rig, 0, 0.92, 0);
   const F = (o) => Object.assign({ c: V.c, c2: V.c2, c3: V.c3, j: 0.02, v: 0.12 }, o);
   let b = new GB(11 + variant);
-  b.ell(0, 0.04, 0.40, 0.31, 0.35, 0.52, F());
-  b.ell(0, -0.02, -0.02, 0.28, 0.29, 0.44, F());
-  b.ell(0, 0.0, -0.42, 0.26, 0.29, 0.42, F());
-  b.ell(0, 0.2, 0.52, 0.26, 0.22, 0.36, F({ c: V.c2 }));
+  b.ell(0, 0.06, 0.40, 0.27, 0.43, 0.55, F());
+  b.ell(0, -0.03, -0.02, 0.23, 0.31, 0.45, F());
+  b.ell(0, 0.0, -0.42, 0.26, 0.35, 0.44, F());
+  b.ell(0, 0.27, 0.52, 0.24, 0.24, 0.36, F({ c: V.c2 }));
   for (let i = 0; i < 8; i++) {                       // хребтовий гребінь
-    const z = 0.82 - i * 0.2, y = 0.34 - i * 0.025 - (i > 4 ? 0.02 * (i - 4) : 0);
+    const z = 0.82 - i * 0.2, y = 0.44 - i * 0.025 - (i > 4 ? 0.02 * (i - 4) : 0);
     b.cone(0, y, z, 0.065, 0.22 - i * 0.012, { rx: -0.55, c: V.c2, j: 0.01 });
   }
-  for (let i = 0; i < 4; i++) {                       // боки: клапті шерсті
-    for (const s of [-1, 1]) b.cone(s * 0.27, -0.14 - i * 0.015, 0.35 - i * 0.28, 0.05, 0.16, { rz: s * 2.2, rx: -0.2, c: V.c3, j: 0.01 });
-  }
+  for (let i = 0; i < 5; i++) for (const s of [-1, 1]) b.cone(s * 0.12, -0.3, 0.75 - i * 0.07, 0.05, 0.14, { rx: PI - 0.5, c: V.c3, j: 0.01, v: 0.1 });   // нагрудна «борідка»
   attach(body, b, M.fur());
   // шия й голова
-  const neck = node('neck', body, 0, 0.2, 0.74);
+  const neck = node('neck', body, 0, 0.22, 0.78);
   b = new GB(21 + variant);
-  b.ell(0, 0, 0.18, 0.2, 0.2, 0.32, F());
-  b.ell(0, -0.12, 0.2, 0.15, 0.1, 0.25, F({ c: V.c3 }));
+  b.ell(0, 0, 0.18, 0.17, 0.2, 0.32, F());
+  b.ell(0, -0.12, 0.2, 0.13, 0.1, 0.25, F({ c: V.c3 }));
   attach(neck, b, M.fur());
-  const head = node('head', neck, 0, 0, 0.44);
+  const head = node('head', neck, 0, 0, 0.44); head.scale.setScalar(1.22);
   b = new GB(31 + variant);
   b.ell(0, 0, 0.1, 0.155, 0.145, 0.21, F());
   b.add(new TH.CylinderGeometry(0.04, 0.085, 0.32, 6, 1), { rx: PI / 2, y: -0.03, z: 0.3, c: V.c, c2: V.c2, c3: V.c3, j: 0.008, v: 0.08 });
   b.ell(0, -0.005, 0.47, 0.048, 0.036, 0.045, { c: 0x0b0b0d });
-  b.ell(0.075, 0.095, 0.17, 0.075, 0.03, 0.1, { c: V.c2, rz: -0.35 });
-  b.ell(-0.075, 0.095, 0.17, 0.075, 0.03, 0.1, { c: V.c2, rz: 0.35 });
+  b.ell(0.08, 0.09, 0.19, 0.05, 0.016, 0.07, { c: V.c2, rz: -0.4 });
+  b.ell(-0.08, 0.09, 0.19, 0.05, 0.016, 0.07, { c: V.c2, rz: 0.4 });
   b.ell(0.14, -0.05, 0.0, 0.08, 0.1, 0.13, F({ c: V.c3 }));
   b.ell(-0.14, -0.05, 0.0, 0.08, 0.1, 0.13, F({ c: V.c3 }));
   attach(head, b, M.fur());
@@ -207,7 +205,7 @@ function buildWolf(variant) {
     b = new GB(51 + variant);
     b.cone(0, 0, 0, 0.058, 0.18, { rz: -s * 0.2, rx: -0.15, c: V.c2, c2: V.c2, c3: V.c, j: 0.006 });
     attach(ear, b, M.fur());
-    eyeBall(head, s * 0.072, 0.052, 0.205, 0.026, V.eye, 0.26, 0.75);
+    eyeBall(head, s * 0.085, 0.05, 0.215, 0.034, V.eye, 0.36, 0.8);
   }
   // хвіст
   const tail = node('tail', body, 0, 0.18, -0.64);
@@ -219,15 +217,15 @@ function buildWolf(variant) {
   const mk = (nm, x, z, hind) => {
     const u = node(nm + 'u', body, x, -0.1, z);
     b = new GB(70 + variant + (hind ? 5 : 0));
-    b.limb(0.43, hind ? 0.1 : 0.085, 0.06, F());
+    b.limb(0.45, hind ? 0.11 : 0.09, 0.06, F());
     if (hind) b.ell(0, -0.1, -0.02, 0.125, 0.22, 0.15, F());
     else b.ell(0, -0.06, 0.0, 0.11, 0.14, 0.12, F());
     attach(u, b, M.fur());
-    const l = node(nm + 'l', u, 0, -0.43, 0);
+    const l = node(nm + 'l', u, 0, -0.45, 0);
     b = new GB(80 + variant);
-    b.limb(0.4, 0.05, 0.034, F({ c: V.c3 }));
-    b.ell(0, -0.4, 0.05, 0.052, 0.04, 0.095, F({ c: V.c2 }));
-    for (let k = -1; k <= 1; k++) b.cone(k * 0.022, -0.42, 0.12, 0.009, 0.035, { rx: PI / 2 + 0.2, c: 0x15130f, v: 0 });
+    b.limb(0.43, 0.055, 0.035, F({ c: V.c3 }));
+    b.ell(0, -0.43, 0.05, 0.055, 0.04, 0.1, F({ c: V.c2 }));
+    for (let k = -1; k <= 1; k++) b.cone(k * 0.022, -0.45, 0.12, 0.009, 0.035, { rx: PI / 2 + 0.2, c: 0x15130f, v: 0 });
     attach(l, b, M.fur());
     return { u, l };
   };
@@ -239,7 +237,7 @@ function buildWolf(variant) {
 function buildShade() {
   const root = new TH.Group(); root.name = 'root';
   const rig = node('rig', root), hips = node('hips', rig, 0, 1.32, 0);
-  const S = (o) => Object.assign({ c: 0x120d1c, c2: 0x1f1631, c3: 0x08060e, j: 0.012, v: 0.14 }, o);
+  const S = (o) => Object.assign({ c: 0x0c0914, c2: 0x181026, c3: 0x050309, j: 0.012, v: 0.14 }, o);
   let b = new GB(101);
   b.ell(0, 0, 0, 0.15, 0.12, 0.1, S());
   attach(hips, b, M.shade(), { aura: [1.35, 1, 1.35] });
@@ -299,7 +297,7 @@ function buildShade() {
     nd.rotation.y = a;
     const len = 0.9 + hash3(i, 3, 1, 1) * 0.7;
     b = new GB(130 + i);
-    b.add(CONE4(), { sx: 0.11 + (i % 3) * 0.02, sy: len, sz: 0.02, rx: PI, c: 0x1b1330, c2: 0x241a3c, c3: 0x0b0814, j: 0.015, v: 0.15, y: 0 });
+    b.add(CONE4(), { sx: 0.16 + (i % 3) * 0.03, sy: len, sz: 0.02, rx: PI, c: 0x1b1330, c2: 0x241a3c, c3: 0x0b0814, j: 0.015, v: 0.15, y: 0 });
     attach(nd, b, M.cloth(), { nobody: false });
   }
   // слабкі іскри у порожнечах очей
@@ -329,27 +327,27 @@ function buildHollow() {
   }
   const torso = node('torso', rig, 0, 1.55, 0);
   let b = new GB(210);
-  b.ell(0, 0.55, 0.05, 0.88, 0.95, 0.68, BK());
+  b.ell(0, 0.45, 0.05, 0.88, 0.8, 0.66, BK());
   b.ell(0, -0.12, 0.08, 0.72, 0.6, 0.58, BK({ c: 0x3d3027 }));
-  b.ell(0, 1.12, -0.38, 0.62, 0.5, 0.5, BK());
-  b.ell(0.55, 1.2, 0.0, 0.5, 0.35, 0.45, BK());
-  b.ell(-0.55, 1.2, 0.0, 0.5, 0.35, 0.45, BK());
-  b.ell(0.1, 1.4, -0.4, 0.5, 0.2, 0.4, MOSS());
-  b.ell(-0.45, 1.25, 0.1, 0.4, 0.15, 0.35, MOSS({ c: 0x4b6a2a }));
+  b.ell(0, 1.0, -0.38, 0.62, 0.5, 0.5, BK());
+  b.ell(0.62, 1.0, 0.0, 0.5, 0.35, 0.45, BK());
+  b.ell(-0.62, 1.0, 0.0, 0.5, 0.35, 0.45, BK());
+  b.ell(0.1, 1.28, -0.4, 0.5, 0.2, 0.4, MOSS());
+  b.ell(-0.45, 1.15, 0.1, 0.4, 0.15, 0.35, MOSS({ c: 0x4b6a2a }));
   b.ell(0.45, 0.3, -0.6, 0.45, 0.4, 0.15, MOSS({ c: 0x4b6a2a }));
   b.ell(-0.3, 0.9, -0.55, 0.35, 0.25, 0.2, MOSS());
-  for (let i = 0; i < 7; i++) b.cone((i - 3) * 0.2, 1.35 - Math.abs(i - 3) * 0.1, -0.5, 0.09, 0.45 - Math.abs(i - 3) * 0.05, { rx: -0.9 - (i % 2) * 0.2, c: 0x2c241a, j: 0.02 });
+  for (let i = 0; i < 7; i++) b.cone((i - 3) * 0.2, 1.2 - Math.abs(i - 3) * 0.1, -0.5, 0.09, 0.45 - Math.abs(i - 3) * 0.05, { rx: -0.9 - (i % 2) * 0.2, c: 0x2c241a, j: 0.02 });
   // порожнина грудей
-  b.ell(0, 0.5, 0.52, 0.42, 0.52, 0.2, { c: 0x0a0604, j: 0.02, v: 0.05 });
+  b.ell(0, 0.45, 0.66, 0.42, 0.5, 0.12, { c: 0x0a0604, j: 0.02, v: 0.05 });
   for (let i = 0; i < 6; i++) for (const s of [-1, 1]) {
-    const y = 0.12 + i * 0.16;
-    b.cone(s * 0.42, y, 0.58, 0.055, 0.5 - Math.abs(i - 2.5) * 0.04, { rz: s * -1.35, rx: 0.15, c: 0x3a2b1d, c2: 0x6a5a3e, j: 0.015 });
+    const y = 0.08 + i * 0.15;
+    b.cone(s * 0.44, y, 0.66, 0.055, 0.5 - Math.abs(i - 2.5) * 0.04, { rz: s * -1.35, rx: 0.15, c: 0x3a2b1d, c2: 0x6a5a3e, j: 0.015 });
   }
   // коріння обвиває тулуб
   for (let r = 0; r < 3; r++) {
     const pts = [], N = 22, ph = r * 2.1;
     for (let k = 0; k <= N; k++) {
-      const t = k / N, y = lerp(-0.25, 1.3, t), ey = (y - 0.55) / 0.97, f = Math.sqrt(Math.max(0.05, 1 - ey * ey)), a = t * TAU * 1.3 + ph + 1.1;
+      const t = k / N, y = lerp(-0.25, 1.15, t), ey = (y - 0.45) / 0.82, f = Math.sqrt(Math.max(0.05, 1 - ey * ey)), a = t * TAU * 1.3 + ph + 1.1;
       pts.push(new V3(Math.cos(a + PI / 2) * (0.92 * f + 0.05), y, Math.sin(a + PI / 2) * (0.7 * f + 0.05) + 0.05));
     }
     b.chain(pts, 0.08, 0.045, { c: 0x2d2218, c2: 0x3a2d20, j: 0.012, v: 0.2 });
@@ -357,11 +355,11 @@ function buildHollow() {
   attach(torso, b, M.bark());
   // світиться груди
   b = new GB(211);
-  const core = new TH.Mesh(ICO1(), M.eye(0xffa23a)); core.name = 'core'; core.position.set(0, 0.5, 0.5); core.scale.set(0.27, 0.34, 0.2); core.userData.eye = true; torso.add(core);
-  const cg = glow(0xff8a20, 2.4, 0.75); cg.name = 'coreGlow'; cg.position.set(0, 0.5, 0.78); cg.userData.eyeGlow = true; torso.add(cg);
-  const cg2 = glow(0xffd070, 0.9, 0.9); cg2.position.set(0, 0.5, 0.62); cg2.userData.eyeGlow = true; cg2.name = 'coreGlow2'; torso.add(cg2);
+  const core = new TH.Mesh(ICO1(), M.eye(0xffa23a)); core.name = 'core'; core.position.set(0, 0.45, 0.74); core.scale.set(0.27, 0.34, 0.14); core.userData.eye = true; torso.add(core);
+  const cg = glow(0xff8a20, 2.4, 0.75); cg.name = 'coreGlow'; cg.position.set(0, 0.45, 1.0); cg.userData.eyeGlow = true; torso.add(cg);
+  const cg2 = glow(0xffd070, 0.9, 0.9); cg2.position.set(0, 0.45, 0.85); cg2.userData.eyeGlow = true; cg2.name = 'coreGlow2'; torso.add(cg2);
   // голова
-  const head = node('head', torso, 0, 1.05, 0.42);
+  const head = node('head', torso, 0, 1.12, 0.5); head.scale.setScalar(1.15);
   b = new GB(212);
   b.ell(0, 0.05, 0.1, 0.3, 0.32, 0.32, BK({ c: 0x8c846c, c2: 0x62793a, c3: 0x5c553f }));
   b.ell(0, -0.2, 0.2, 0.2, 0.14, 0.22, BK({ c: 0x7c745e, c2: 0x7c745e }));
@@ -405,7 +403,7 @@ function buildHollow() {
   b = new GB(230);
   for (let r = 0; r < 4; r++) {
     const a0 = (r - 1.5) * 0.45, pts = [];
-    for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push(new V3(Math.sin(a0) * (0.5 + t * 1.2), 0.8 - t * 0.7 + 0.04 * Math.sin(k * 2), -0.5 - t * 1.6 + 0.1 * Math.sin(k + r))); }
+    for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push(new V3(Math.sin(a0) * (0.3 + t * 0.6), 0.7 - t * 0.6 + 0.04 * Math.sin(k * 2), -0.5 - t * 1.6 + 0.1 * Math.sin(k + r))); }
     b.chain(pts, 0.09, 0.025, { c: 0x2d2218, j: 0.02 });
   }
   attach(torso, b, M.bark(), { nobody: true });
@@ -418,7 +416,7 @@ function addAntlers(b, sc) {
   for (const s of [-1, 1]) {
     const P = (t) => new V3(s * (0.12 + 1.45 * t), 0.2 + 2.0 * t - 0.65 * t * t, 0.05 - 0.9 * t + 1.1 * t * t).multiplyScalar(sc);
     const pts = []; for (let i = 0; i <= 12; i++) pts.push(P(i / 12));
-    b.chain(pts, 0.085 * sc, 0.02 * sc, { c: bone, j: 0.008, v: 0.1 }, tip);
+    b.chain(pts, 0.1 * sc, 0.026 * sc, { c: bone, j: 0.008, v: 0.1 }, tip);
     b.ell(s * 0.12 * sc, 0.2 * sc, 0.05 * sc, 0.13 * sc, 0.1 * sc, 0.13 * sc, { c: 0x8f866c, j: 0.02 });
     const tk = [0.16, 0.27, 0.38, 0.5, 0.62, 0.74, 0.86, 0.95];
     tk.forEach((t, i) => {
@@ -426,26 +424,26 @@ function addAntlers(b, sc) {
       const dir = tan.clone().multiplyScalar(0.3).add(new V3(s * 0.35, 0.85, (i % 2 ? 0.5 : -0.3))).normalize();
       const L = (1.05 - t * 0.6) * sc * (0.85 + hash3(i, s, 3, 1) * 0.3);
       const q = []; for (let k = 0; k <= 4; k++) { const u = k / 4; q.push(p0.clone().addScaledVector(dir, L * u).addScaledVector(tan, 0.35 * L * u * u).add(new V3(0, 0.08 * L * u * u, 0))); }
-      b.chain(q, 0.05 * sc * (1 - t * 0.4), 0.009 * sc, { c: bone, j: 0.006 }, tip);
+      b.chain(q, 0.06 * sc * (1 - t * 0.4), 0.012 * sc, { c: bone, j: 0.006 }, tip);
       if (i % 2 === 0 && i < 6) {                       // другорядні відгалуження
         const pp = q[2], d2 = new V3(s * 0.7, 0.5, (i % 4 ? 0.6 : -0.6)).add(dir).normalize();
         const q2 = [pp, pp.clone().addScaledVector(d2, L * 0.28), pp.clone().addScaledVector(d2, L * 0.5).add(new V3(0, 0.08 * sc, 0))];
-        b.chain(q2, 0.03 * sc, 0.007 * sc, { c: bone, j: 0.004 }, tip);
+        b.chain(q2, 0.04 * sc, 0.01 * sc, { c: bone, j: 0.004 }, tip);
       }
     });
     const bp = P(0.03), br = [bp, bp.clone().add(new V3(s * 0.15, 0.05, 0.45 * sc)), bp.clone().add(new V3(s * 0.2, 0.28 * sc, 0.8 * sc)), bp.clone().add(new V3(s * 0.2, 0.7 * sc, 0.95 * sc))];
-    b.chain(br, 0.05 * sc, 0.01 * sc, { c: bone, j: 0.005 }, tip);
+    b.chain(br, 0.06 * sc, 0.014 * sc, { c: bone, j: 0.005 }, tip);
   }
 }
 function buildStag() {
   const root = new TH.Group(); root.name = 'root';
   const rig = node('rig', root), body = node('body', rig, 0, 2.05, 0);
-  const FUR = (o) => Object.assign({ c: 0x8e98a0, c2: 0x4c5864, c3: 0xdad6c6, j: 0.035, v: 0.16 }, o);
+  const FUR = (o) => Object.assign({ c: 0x626d78, c2: 0x2b3540, c3: 0xb9b5a5, j: 0.04, v: 0.22 }, o);
   const BONE = (o) => Object.assign({ c: 0xd6d1bc, j: 0.01, v: 0.1 }, o);
   let b = new GB(301);
-  b.ell(0, 0.08, 0.72, 0.62, 0.68, 0.92, FUR());
-  b.ell(0, 0.0, -0.05, 0.56, 0.58, 0.7, FUR());
-  b.ell(0, 0.04, -0.78, 0.56, 0.62, 0.8, FUR());
+  b.ell(0, 0.08, 0.72, 0.72, 0.8, 0.95, FUR());
+  b.ell(0, 0.0, -0.05, 0.64, 0.66, 0.72, FUR({ c: 0x707c88 }));
+  b.ell(0, 0.04, -0.78, 0.66, 0.72, 0.85, FUR());
   b.ell(0, 0.48, 0.95, 0.5, 0.35, 0.55, FUR({ c: 0x5a6672 }));      // холка
   for (let i = 0; i < 9; i++) b.cone(0, 0.52 - Math.abs(i - 4) * 0.012 - (i > 4 ? (i - 4) * 0.03 : 0), 1.05 - i * 0.28, 0.07, 0.28, { rx: -0.2, c: 0xc9c4ad, j: 0.02 });
   for (let i = 0; i < 7; i++) for (const s of [-1, 1]) {             // оголені ребра
@@ -462,11 +460,12 @@ function buildStag() {
   attach(tail, b, M.bone());
   const neck = node('neck', body, 0, 0.42, 1.3);
   b = new GB(303);
-  b.seg(new V3(0, 0, 0), new V3(0, 0, 1.25), 0.38, 0.22, FUR());
+  b.seg(new V3(0, 0, 0), new V3(0, 0, 1.25), 0.46, 0.27, FUR());
   b.ell(0, -0.12, 0.6, 0.22, 0.26, 0.7, FUR({ c: 0xcfcab8 }));
   for (let i = 0; i < 6; i++) b.cone(0, 0.3 - i * 0.02, 0.05 + i * 0.2, 0.09, 0.36 - i * 0.03, { rx: -0.9, c: 0xb5b3a4, j: 0.02, v: 0.2 });
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; b.cone(Math.sin(a) * 0.4, Math.cos(a) * 0.4 - 0.05, 0.1 + (i % 3) * 0.1, 0.07, 0.26 + (i % 2) * 0.1, { rx: PI / 2 + 0.5, ry: 0, rz: -a + PI, c: 0x8f9aa2, j: 0.03, v: 0.2 }); }
   attach(neck, b, M.bone());
-  const head = node('head', neck, 0, 0, 1.22);
+  const head = node('head', neck, 0, 0, 1.22); head.scale.setScalar(1.4);
   b = new GB(304);
   b.ell(0, 0, 0.3, 0.2, 0.2, 0.46, BONE({ c: 0xd8d3bd, c2: 0xe8e4d2, c3: 0xaaa58f }));
   b.add(new TH.CylinderGeometry(0.075, 0.15, 0.48, 6, 1), { rx: PI / 2, y: -0.06, z: 0.72, c: 0xd2cdb7, j: 0.01 });
@@ -486,18 +485,18 @@ function buildStag() {
   eyeBall(head, 0.13, 0.04, 0.52, 0.05, 0x66ffe8, 0.9, 0.9);
   const ant = node('antlers', head, 0, 0.12, 0.12);
   b = new GB(306);
-  addAntlers(b, 0.9);
+  addAntlers(b, 1.25);
   attach(ant, b, M.bone());
   // ноги
   const mk = (nm, x, z, hind) => {
     const u = node(nm + 'u', body, x, -0.25, z);
     b = new GB(310 + (hind ? 3 : 0));
-    b.limb(0.9, hind ? 0.2 : 0.16, 0.09, FUR());
+    b.limb(0.9, hind ? 0.25 : 0.21, 0.11, FUR());
     b.ell(0, -0.14, hind ? -0.06 : 0.0, hind ? 0.26 : 0.22, 0.4, 0.28, FUR());
     attach(u, b, M.bone());
     const l = node(nm + 'l', u, 0, -0.9, 0);
     b = new GB(320);
-    b.limb(0.88, 0.075, 0.05, BONE({ c: 0xcac5ae }));
+    b.limb(0.88, 0.095, 0.06, BONE({ c: 0xcac5ae }));
     b.ell(0, -0.02, 0, 0.1, 0.1, 0.1, BONE({ c: 0xbab59e }));
     b.ell(0, -0.9, 0.04, 0.08, 0.05, 0.12, { c: 0x23282c });
     b.cone(0, -0.95, 0.07, 0.07, 0.1, { rx: PI / 2, c: 0x23282c, j: 0.005 });
@@ -538,7 +537,7 @@ const DEFS = {
   wolf: { name: 'Вовк', hp: 32, dmg: 8, speed: 6.2, radius: 0.55, height: 1.3, knock: 6, mass: 1, turn: 8 },
   shade: { name: 'Тінь', hp: 46, dmg: 13, speed: 6.0, radius: 0.45, height: 2.7, knock: 2.5, mass: 0.7, turn: 9 },
   hollow: { name: 'Порожній', hp: 260, dmg: 30, speed: 2.3, radius: 1.25, height: 3.1, knock: 1.2, mass: 8, turn: 1.7 },
-  stag: { name: 'Рогатий', hp: 1100, dmg: 34, speed: 4.4, radius: 1.7, height: 3.4, knock: 0.4, mass: 40, turn: 2.4 }
+  stag: { name: 'Рогатий', hp: 1100, dmg: 34, speed: 4.4, radius: 2.0, height: 4.2, knock: 0.4, mass: 40, turn: 2.4 }
 };
 const DEATH = { wolf: 1.5, shade: 1.1, hollow: 2.6, stag: 3.8 };
 const LIMIT = { low: 8, medium: 14, high: 20 };
@@ -624,8 +623,8 @@ function aiWolf(m, dt) {
       const want = Math.atan2(dx, dz); if (A.t > 0.45) A.la += clamp(angDiff(A.la, want), -2.6 * dt, 2.6 * dt);
       const v = m.speed * 2.15; m.pos.x += Math.sin(A.la) * v * dt; m.pos.z += Math.cos(A.la) * v * dt; m.yaw = A.la; m.curSp = v;
       A.lp = 1 - A.t / A.lT;
-      if (!A.hit && d < 1.5 + m.radius * 0.4) { A.hit = true; hurt(m); setSt(m, 'recover', rnd(1.2, 1.9)); A.cd = rnd(2.5, 5) / ag; A.back = true; }
-      else if (A.t <= 0) { setSt(m, 'recover', 0.9); A.cd = rnd(2, 3.5) / ag; A.back = false; }
+      if (!A.hit && d < 1.5 + m.radius * 0.4) { A.hit = true; hurt(m); setSt(m, 'recover', rnd(1.2, 1.9)); A.cd = rnd(4, 7.5) / ag; A.back = true; }
+      else if (A.t <= 0) { setSt(m, 'recover', 0.9); A.cd = rnd(3, 5) / ag; A.back = false; }
       break;
     }
     case 'recover': {
@@ -756,7 +755,7 @@ function aiStag(m, dt) {
         A.gh = true; const fx = Math.sin(m.yaw), fz = Math.cos(m.yaw), dot = (dx * fx + dz * fz) / d;
         if (d < 6.2 && dot > 0.1) hurt(m);
       }
-      if (m.stT > 1.2) { setSt(m, 'chase', 0); A.cd = (ph === 3 ? 1.2 : 2) / ag; }
+      if (m.stT > 1.2) { setSt(m, 'chase', 0); A.cd = (ph === 3 ? 1.8 : 2.8) / ag; }
       break;
     }
     case 'cwind':
@@ -795,7 +794,7 @@ function animWolf(m, dt) {
     else { u.rotation.x = s * 0.75 * K - L * 1.25 + c * 0.55; l.rotation.x = 0.1 + Math.max(0, -cs) * 1.0 * K + c * 0.3 + L * 0.1; }
   }
   const bob = Math.abs(Math.sin(p)) * 0.06 * amt * (1 + run);
-  b.body.position.y = 0.9 + bob - c * 0.3 + Math.sin(t * 2.4 + m.seed) * 0.008;
+  b.body.position.y = 0.92 + bob - c * 0.3 + Math.sin(t * 2.4 + m.seed) * 0.008;
   b.body.rotation.x = Math.sin(p) * 0.07 * run - L * 0.28 + c * 0.12;
   b.body.rotation.z = Math.sin(p) * 0.03 * amt;
   const look = clamp(m.look || 0, -0.9, 0.9);
@@ -867,7 +866,7 @@ function animHollow(m, dt) {
   b.head.rotation.x = 0.1 + (A.st === 'windup' ? -0.35 : A.st === 'strike' ? 0.5 : 0) + Math.sin(t * 0.8) * 0.03;
   b.head.rotation.y = clamp(m.look || 0, -0.8, 0.8) * 0.5 + Math.sin(t * 0.6) * 0.06;
   const pulse = 1 + Math.sin(t * 2.6) * 0.1 + (A.st === 'windup' ? 0.35 * wnd : 0) + (A.st === 'strike' ? 0.5 : 0);
-  b.core.scale.set(0.27 * pulse, 0.34 * pulse, 0.2); const g1 = b.coreGlow, g2 = b.coreGlow2;
+  b.core.scale.set(0.27 * pulse, 0.34 * pulse, 0.14); const g1 = b.coreGlow, g2 = b.coreGlow2;
   if (g1) { const k = 2.4 * pulse; g1.scale.set(k, k, 1); } if (g2) { const k = 0.9 * pulse; g2.scale.set(k, k, 1); }
 }
 
@@ -923,7 +922,7 @@ function animDying(m, dt) {
   if (m.type === 'wolf') {
     const side = m.dSide;
     b.rig.rotation.z = side * 1.5 * clamp(t / 0.5, 0, 1); b.rig.position.y = -0.35 * clamp(t / 0.5, 0, 1) + 0.25 * Math.sin(clamp(t / 0.3, 0, 1) * PI);
-    b.body.position.y = 0.9 - 0.15 * e; b.jaw.rotation.x = 0.5;
+    b.body.position.y = 0.92 - 0.15 * e; b.jaw.rotation.x = 0.5;
     for (const k of ['FL', 'FR', 'HL', 'HR']) { b[k + 'u'].rotation.x = damp(b[k + 'u'].rotation.x, k[0] === 'F' ? -0.6 : 0.6, 8, dt); b[k + 'l'].rotation.x = damp(b[k + 'l'].rotation.x, 0.4, 8, dt); }
     if (t < 0.5) b.rig.rotation.x = -0.3 * Math.sin(t / 0.5 * PI);
   } else if (m.type === 'shade') {
@@ -977,7 +976,7 @@ const api = NF.monsters = {
       b: inst.bones, bodyMeshes: inst.bodyMeshes, glows: inst.glows, eyes: inst.eyes, flash: false, dT: 0, dSide: Math.random() < 0.5 ? -1 : 1, phase: 1, glitchT: 0, tilt: 0
     };
     m.maxHp = m.hp;
-    const sc = type === 'wolf' ? rnd(0.92, 1.1) * (1 + Math.min(n1, 60) * 0.002) : 1; m.baseScale = sc; g.scale.setScalar(sc);
+    const sc = type === 'wolf' ? rnd(0.92, 1.1) * (1 + Math.min(n1, 60) * 0.002) : type === 'stag' ? 1.2 : 1; m.baseScale = sc; g.scale.setScalar(sc);
     g.position.set(pos.x, 0, pos.z); g.position.y = H(pos.x, pos.z);
     g.rotation.y = m.yaw;
     const ai = m.ai = { st: 'chase', t: 0, cd: rnd(0.5, 2), snd: rnd(1, 5), dir: Math.random() < 0.5 ? -1 : 1, cr: rnd(7, 11), watched: false, wT: 0, wh: rnd(1, 4), gl: rnd(2, 5), tiltT: 0, tilt: 0, chcd: 4, sumcd: 30, phase: 1 };
@@ -1018,7 +1017,7 @@ const api = NF.monsters = {
     C.fireOn = !!(f && f.pos && f.radius > 0 && f.burning !== false); if (C.fireOn) { C.fx = f.pos.x; C.fz = f.pos.z; C.fr = f.radius; }
     // зграя
     let nW = 0; for (const m of list) if (m.type === 'wolf') nW++;
-    C.nWolves = nW; C.maxLungers = 1 + Math.floor(nW / 4) + (C.night > 25 ? 1 : 0); C.lungers = 0;
+    C.nWolves = nW; C.maxLungers = 1 + Math.floor(nW / 5) + (C.night > 25 ? 1 : 0); C.lungers = 0;
     // виття
     howlT -= dt;
     if (howlT <= 0) { howlT = rnd(14, 28); const w = list.find(o => o.type === 'wolf'); if (w) sfx('wolf_howl', w.pos, 0.8); }
