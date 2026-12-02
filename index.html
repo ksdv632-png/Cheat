@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/farm-192.png"><meta name="theme-color" content="#5cae3a">
 <title>Farm Life: Open World</title>
 <style>
 :root{--bg:#2a1d12;--panel:#f6e7c1;--panel2:#ead4a0;--ink:#3b2412;--ink2:#7a5632;--line:#5a3a1e;--green:#5cae3a;--red:#d8473a;--gold:#f2b632;--blue:#3a8fd8;}
@@ -3374,5 +3375,6 @@ function boot(){
 }
 boot();
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
