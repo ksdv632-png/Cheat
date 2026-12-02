@@ -247,12 +247,6 @@ function setBurning(b) {
   if (f.burning === b) return;
   f.burning = b;
   refreshFire();
-  try {
-    if (NF.core && NF.core.fire) {
-      NF.core.fire.burning = b;
-      if (NF.core.fire.light) NF.core.fire.light.visible = b;
-    }
-  } catch (e) {}
   NF.emit('fire:change', { burning: b, level: f.level, fuel: f.fuel });
 }
 function fuelValue(id) { return id === 'coal' ? TUNE.fuelPerCoal : id === 'wood' ? TUNE.fuelPerWood : 0; }
@@ -457,6 +451,7 @@ function useItem(id) {
   return false;
 }
 function use(i) {
+  if (typeof i === 'string') return useItem(i);     // UI може передавати id предмета
   i = i | 0;
   if (i < 0 || i > 4) return false;
   return useItem(S.slots[i]);
@@ -847,6 +842,10 @@ function planNight(n) {
     if (final && k === 1) groups.push({ type: 'stag', count: 1, boss: true, final: true });
     plan.push({ t, groups, idx: k });
   }
+  // нові вороги гарантовано з'являються в ніч свого дебюту
+  const has = (ty) => plan.some(w => w.groups.some(g => g.type === ty));
+  if (n === 5 && !has('shade')) plan[plan.length - 1].groups.push({ type: 'shade', count: 1 });
+  if (n === 12 && !has('hollow')) plan[plan.length - 1].groups.push({ type: 'hollow', count: 1 });
   plan.sort((a, b) => a.t - b.t);
 }
 function enqueueWave(w) {
@@ -887,11 +886,13 @@ function updateWaves(dt) {
   while (plan.length && plan[0].t <= S.time) enqueueWave(plan.shift());
   spawnTimer -= dt;
   if (queue.length && spawnTimer <= 0) {
-    // боси ігнорують ліміт
-    let idx = queue.findIndex(q => q.boss);
+    // боси ігнорують ліміт; особливі монстри мають запас +2 над лімітом (щоб вовки не витісняли Тіней і Порожніх)
     const cap = monsterCap();
-    if (idx < 0 && monstersAliveList().length >= cap) { spawnTimer = 1.0; return; }
-    if (idx < 0) idx = 0;
+    const alive = monstersAliveList().length;
+    let idx = queue.findIndex(q => q.boss);
+    if (idx < 0) idx = queue.findIndex(q => q.type !== 'wolf' && alive < cap + 2);
+    if (idx < 0) idx = queue.findIndex(q => q.type === 'wolf' && alive < cap);
+    if (idx < 0) { spawnTimer = 1.0; return; }
     const q = queue.splice(idx, 1)[0];
     spawnOne(q);
     spawnTimer = 0.5 + rnd() * 0.8;
@@ -1110,6 +1111,7 @@ function onHitPlayer(ev) {
 function onKill(ev) {
   if (!ev || S.over) return;
   S.stats.kills++;
+  sfx('kill', ev.pos);
   const t = ev.type;
   const give = (id, a, b, p) => { if (rnd() < (p == null ? 1 : p)) addItem(id, ri(a, b), true); };
   const before = JSON.stringify(S.inv);
@@ -1243,13 +1245,9 @@ function setupInteractables() {
   regInteractable({ _k: 'up', pos: mk(-1.4, 1.0), radius: 1.6, label: 'Покращити багаття', action: () => { craft('fire_up'); }, enabled: () => !S.over && S.fire.level < 5 });
   const tp = (NF.world && NF.world.tentPos) ? posOf(NF.world.tentPos) : null;
   const cp = campPos();
-  const tentPos = tp ? V3(tp.x, tp.y || 0, tp.z) : V3(cp.x - 4.2, heightAt(cp.x - 4.2, cp.z - 3), cp.z - 3);
-  regInteractable({ _k: 'tent', pos: tentPos, radius: 3.6, label: 'Спати в наметі', action: () => { sleep(); }, enabled: () => !S.over });
-  const camps = NF.world && NF.world.camps;
-  if (Array.isArray(camps)) camps.forEach((c, i) => {
-    const cpos = posOf(c); if (!cpos) return;
-    regInteractable({ pos: cpos, radius: 3.2, label: 'Обшукати покинутий табір', action: () => { lootCamp(i); }, enabled: () => !S.over && !(NF.world.camps[i] && NF.world.camps[i].looted) });
-  });
+  const tentPos = tp ? V3(tp.x, tp.y || 0, tp.z) : V3(cp.x - 5.6, heightAt(cp.x - 5.6, cp.z - 2.6), cp.z - 2.6);   // намет core: (-7.2,-3.2), двері до вогню
+  regInteractable({ _k: 'tent', pos: tentPos, radius: 3.8, label: 'Спати в наметі', action: () => { sleep(); }, enabled: () => !S.over });
+  // табори обшукує інтерактив core (викликає NF.game.lootCamp(i, c))
 }
 function refreshLabels() {
   const f = S.fire;
@@ -1263,8 +1261,8 @@ function refreshLabels() {
     }
   }
 }
-function lootCamp(i) {
-  const c = NF.world && NF.world.camps && NF.world.camps[i];
+function lootCamp(i, camp) {
+  const c = camp || (NF.world && NF.world.camps && NF.world.camps[i]);
   if (!c || c.looted || S.over) return false;
   c.looted = true;
   const got = {};
@@ -1338,7 +1336,6 @@ function load() {
     S.fire.burning = !!f.burning && S.fire.fuel > 0;
     lastFireLevel = -1;
     applyFireLevel();
-    try { if (NF.core && NF.core.fire) { NF.core.fire.burning = S.fire.burning; if (NF.core.fire.light) NF.core.fire.light.visible = S.fire.burning; } } catch (e) {}
     (d.kids || []).forEach((k, i) => {
       if (!S.kids[i] || !k || !k.rescued) return;
       S.kids[i].rescued = true; S.kids[i].atCamp = !!k.atCamp;
@@ -1395,7 +1392,7 @@ function getObjective() {
     return 'Переживи ніч ' + n + ' з ' + max + ': тримайся в колі світла й підкидай паливо.';
   }
   if (S.phase === 'dusk') return 'Вечоріє: повертайся до табору, підкинь дрова і підготуйся до ночі ' + n + '.';
-  if (count('axe') < 1) return 'Назбирай дрова, каміння й волокно та зроби сокиру (V/меню крафту).';
+  if (count('axe') < 1) return 'Назбирай дрова, каміння й волокно та зроби сокиру у меню крафту.';
   if (f.fuel < f.maxFuel * 0.5) return 'Назбирай дрова для багаття (паливо ' + Math.round(f.fuel / f.maxFuel * 100) + '%).';
   if (count('club') + count('spear') < 1) return 'Зроби зброю (кийок або спис) до настання ночі.';
   if (S.hunger < 40) return 'Ти голодний: знайди ягоди, гриби або засмаж м\'ясо на багатті.';
@@ -1480,11 +1477,11 @@ function init(newGame) {
   if (wantLoad) loaded = load();
   syncSlots();
   inited = true;
-  S.paused = false;
+  S.paused = false; S.started = true;
   setupInteractables();
   applyFireLevel();
   if (!loaded) {
-    toast('Ви опинилися в лісі. Вночі приходять вовки. ЛКМ — рубати та збирати, E — взаємодія, C — крафт.');
+    toast('Ви опинилися в лісі. Вночі приходять вовки. ЛКМ — рубати, збирати й битися; E — взаємодія; створюйте речі в меню крафту.');
   } else toast('Гру завантажено. Ніч ' + S.night + ', ' + ({ day: 'день', dusk: 'сутінки', night: 'ніч', dawn: 'світанок' })[S.phase] + '.');
   NF.emit('inventory:change', { init: true });
   refreshLabels();
