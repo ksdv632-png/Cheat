@@ -57,7 +57,7 @@ const TUNE = {
   spawnRMin: 45, spawnRMax: 70,
   caps: { low: 6, medium: 10, high: 14 },
   // сон
-  threatBase: 14, threatPerNight: 2.55, bossThreatMul: 1.35, sleepDmgScale: 48,
+  threatBase: 14, threatPerNight: 2.55, bossThreatMul: 1.35, sleepDmgScale: 54,
   sleepMinHunger: 40,
   // бій
   critChance: 0.1,
@@ -539,7 +539,7 @@ function hitNode(node, quiet) {
     return { destroyed: false, blocked: true };
   }
   const maxHp = node.maxHp || node.hp || 30;
-  const dmg = Math.max(1, maxHp * frac * (0.95 + rnd() * 0.1));
+  const dmg = frac >= 1 ? maxHp * 2 + 1 : Math.max(1, maxHp * frac * (0.95 + rnd() * 0.1));
   let destroyed = false;
   try { destroyed = !!(NF.world && NF.world.damageNode ? NF.world.damageNode(node, dmg) : ((node.hp -= dmg) <= 0 && (node.alive = false, true))); } catch (e) { destroyed = false; }
   const kind = (tb === 'tree') ? 'chop' : (tb === 'rock' || tb === 'ore') ? 'mine' : 'pickup';
@@ -669,7 +669,7 @@ function threatFor(n) {
 }
 function defense() {
   const parts = {
-    fire: [18, 32, 50, 72, 100][S.fire.level - 1],
+    fire: [24, 38, 54, 74, 100][S.fire.level - 1],
     walls: S.walls * 3.2,
     kids: kidsAtCamp() * 7,
     weapon: bestWeaponPower(),
@@ -708,6 +708,7 @@ function sleep() {
   if (!c.ok) { toast(c.msg); sfx('ui_click'); return false; }
   const rem = remainingNight();
   const n = S.night, f = S.fire;
+  if (S.phase === 'dusk') { S.phase = 'night'; S.time = 0; announceNight(); }
   const D = defense();
   const r = D.ratio;
   const lines = [];
@@ -797,8 +798,7 @@ function computeTod() {
 function darkness() { return S.phase === 'night' ? 1 : S.phase === 'dusk' ? 0.4 : S.phase === 'dawn' ? 0.3 : 0; }
 function isBossNight(n) { return n % 10 === 0 && n <= 90; }
 
-function startNight() {
-  S.phase = 'night'; S.time = 0;
+function announceNight() {
   const n = S.night;
   NF.emit('night:start', n);
   sfx('night_bell');
@@ -814,7 +814,11 @@ function startNight() {
   } else {
     toast('Ніч ' + n + ' з ' + NF.cfg.maxNights + '.');
   }
-  planNight(n);
+}
+function startNight() {
+  S.phase = 'night'; S.time = 0;
+  announceNight();
+  planNight(S.night);
   spawnTimer = 1;
   S.fear = Math.min(100, S.fear + 3);
 }
@@ -827,7 +831,7 @@ function planNight(n) {
   if (n === 25) wolfMul = 1.5;
   if (n === 50) shadeMul = 2;
   if (n === 75) hollowMul = 2;
-  const bossWave = isBossNight(n) ? Math.floor(W / 2) : -1;
+  const bossWave = (isBossNight(n) || final) ? Math.floor(W / 2) : -1;
   for (let k = 0; k < W; k++) {
     const t = 5 + (dur - 28) * (k / W) + rnd() * 3;
     const groups = [];
@@ -1480,7 +1484,6 @@ function init(newGame) {
   setupInteractables();
   applyFireLevel();
   if (!loaded) {
-    if (newGame !== false) { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
     toast('Ви опинилися в лісі. Вночі приходять вовки. ЛКМ — рубати та збирати, E — взаємодія, C — крафт.');
   } else toast('Гру завантажено. Ніч ' + S.night + ', ' + ({ day: 'день', dusk: 'сутінки', night: 'ніч', dawn: 'світанок' })[S.phase] + '.');
   NF.emit('inventory:change', { init: true });

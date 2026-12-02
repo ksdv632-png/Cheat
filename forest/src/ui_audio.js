@@ -62,7 +62,7 @@ function build() {
   comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -20; comp.knee.value = 24; comp.ratio.value = 5;
   comp.attack.value = 0.006; comp.release.value = 0.3;
-  masterOut = ctx.createGain(); masterOut.gain.value = 0.85;
+  masterOut = ctx.createGain(); masterOut.gain.value = 0.7;
   masterIn.connect(comp); comp.connect(masterOut); masterOut.connect(ctx.destination);
   musicBus = ctx.createGain(); sfxBus = ctx.createGain(); ambBus = ctx.createGain();
   musicBus.connect(masterIn); sfxBus.connect(masterIn); ambBus.connect(masterIn);
@@ -349,9 +349,9 @@ const SFX = {
     noise(o, t, 0.03, { type: 'highpass', f0: 2600, vol: 0.05, att: 0.002 });
   }
 };
-const SFX_BASE = { step: 0.5, chop: 0.9, mine: 0.9, pickup: 0.8, craft: 0.9, swing: 0.7, hit: 0.9, hurt: 1, kill: 0.9, fire_add: 0.9, fire_up: 0.9,
+const SFX_BASE = { step: 0.9, chop: 1, mine: 0.9, pickup: 1, craft: 0.9, swing: 1.1, hit: 0.9, hurt: 1, kill: 0.9, fire_add: 0.9, fire_up: 0.9,
   kid_cry: 0.9, kid_saved: 0.9, wolf_growl: 1, wolf_howl: 0.9, shade_whisper: 0.9, roar: 1, door: 0.8, eat: 0.9, heal: 0.9, night_bell: 1,
-  dawn: 0.9, win: 1, lose: 1, ui_click: 0.7 };
+  dawn: 0.9, win: 1, lose: 1, ui_click: 1.3 };
 const lastPlay = {};
 const MIN_GAP = { step: 90, swing: 80, ui_click: 25, hit: 40, pickup: 60 };
 
@@ -708,7 +708,7 @@ animation:nfFlick 2.6s ease-in-out infinite;mix-blend-mode:screen}
 .nf-menu-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3.6vh,34px);padding:16px;pointer-events:none}
 .nf-title{text-align:center;pointer-events:none}
 .nf-title .sub{font-family:var(--serif);letter-spacing:.5em;font-size:clamp(11px,1.5vw,15px);color:var(--ink2);text-transform:uppercase;margin-bottom:6px;text-shadow:0 2px 8px #000}
-.nf-title h1{margin:0;font-family:var(--serif);font-weight:900;line-height:.95;letter-spacing:.07em;font-size:clamp(46px,10.5vw,118px);
+.nf-title h1{margin:0;font-family:var(--serif);font-weight:900;line-height:1.08;padding-top:.06em;letter-spacing:.07em;font-size:clamp(46px,10.5vw,118px);
 background:linear-gradient(180deg,#fff0c8 0%,#ffc067 38%,#d9702a 70%,#7d2d10 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
 filter:drop-shadow(0 0 14px rgba(255,140,50,.55)) drop-shadow(0 4px 4px rgba(0,0,0,.9));animation:nfTitle 4.5s ease-in-out infinite}
 .nf-title h1 small{display:block;font-size:.5em;letter-spacing:.42em;margin-top:.1em}
@@ -957,7 +957,7 @@ body.nf-touch .nf-toasts{right:auto;left:14px;align-items:flex-start;bottom:270p
 .nf-title h1{font-size:clamp(34px,10vh,70px)}
 .nf-title .sub{display:none}
 .nf-menu-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.nf-btn{padding:9px 14px;font-size:13px}.nf-btn.wide{min-width:0}
+.nf-btn{padding:9px 22px;font-size:13px;letter-spacing:.06em}.nf-btn.wide{min-width:0}
 .nf-menu-foot{display:none}
 .nf-panel>.nf-ph{padding:8px 16px}.nf-pb{padding:10px 16px}
 .nf-tl{gap:4px;width:170px}.nf-bar .trk{height:12px}
@@ -988,8 +988,22 @@ body.nf-touch .nf-toasts{top:calc(max(10px,env(safe-area-inset-top)) + 330px)!im
 @media (orientation:landscape){
 body.nf-touch .nf-tl{width:150px}
 body.nf-touch .nf-tr{top:calc(max(10px,env(safe-area-inset-top)) + 4px)!important;right:62px!important;left:auto!important;width:180px!important}
-body.nf-touch .nf-toasts{top:112px!important;bottom:auto!important;left:14px!important;right:auto!important;align-items:flex-start}
+body.nf-touch .nf-toasts{top:128px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%);align-items:center}
 body.nf-touch .nf-boss{top:84px}
+body.nf-touch .nf-obj span{-webkit-line-clamp:2;font-size:11px}
+body.nf-touch .nf-obj{padding:5px 9px}
+body.nf-touch .nf-fireb{padding:5px 9px}
+body.nf-touch .nf-fireb .fb{margin-top:4px}
+body.nf-touch .nf-tr{gap:5px}
+body.nf-touch .nf-fireb .r1{font-size:11px;letter-spacing:0;gap:6px}
+body.nf-touch .nf-pips{gap:2px}
+body.nf-touch .nf-tcol .nf-tb.sm{--s:38px}
+body.nf-touch .nf-tcol{gap:6px}
+body.nf-touch .nf-js{width:112px;height:112px;margin:-56px 0 0 -56px}
+body.nf-touch .nf-tb.atk{--s:64px;bottom:18px}
+body.nf-touch .nf-tb.itx{--s:50px;bottom:24px;right:calc(max(16px,env(safe-area-inset-right)) + 84px)}
+body.nf-touch .nf-tb.jmp{--s:46px;bottom:92px;right:calc(max(16px,env(safe-area-inset-right)) + 10px)}
+body.nf-touch .nf-tb.spr{--s:44px;bottom:80px;right:calc(max(16px,env(safe-area-inset-right)) + 76px)}
 }
 .nf-end{background:radial-gradient(ellipse at 50% 50%,rgba(20,0,0,.8),rgba(0,0,0,.97))}
 .nf-end.win{background:radial-gradient(ellipse at 50% 70%,rgba(255,180,70,.32),rgba(8,6,2,.97) 70%)}

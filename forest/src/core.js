@@ -7,7 +7,7 @@ const cfg = NF.cfg = NF.cfg || { worldSize: 400, dayLen: 150, nightLen: 120, max
 const WS = cfg.worldSize || 400, HALF = WS / 2;
 const QL = {
   low:    { pr: 1,   shadow: 0,    trees: 950,  bushes: 260, rocks: 90,  grassD: 0.10, fernD: 0.014, range: 50, fly: 60,  seg: 110, aa: false, stars: 500,  mush: 40 },
-  medium: { pr: 1.5, shadow: 1536, trees: 1900, bushes: 480, rocks: 150, grassD: 0.22, fernD: 0.030, range: 66, fly: 120, seg: 170, aa: true,  stars: 1000, mush: 70 },
+  medium: { pr: 1.5, shadow: 1536, trees: 1900, bushes: 480, rocks: 150, grassD: 0.30, fernD: 0.030, range: 66, fly: 120, seg: 170, aa: true,  stars: 1000, mush: 70 },
   high:   { pr: 2,   shadow: 2048, trees: 2800, bushes: 700, rocks: 220, grassD: 0.34, fernD: 0.045, range: 84, fly: 180, seg: 210, aa: true,  stars: 1600, mush: 100 }
 };
 const Q = QL[cfg.quality] || QL.medium;
@@ -68,7 +68,7 @@ function heightAt(x, z) {
   return h;
 }
 function campMask(x, z) { return ss(15, 30, Math.sqrt(x * x + z * z)); }
-const C_MOSS = rgbL(hx('#3d5a2a')), C_MOSS2 = rgbL(hx('#51662f')), C_LEAF = rgbL(hx('#6b4a26')), C_DIRT = rgbL(hx('#5a4630')), C_GRAV = rgbL(hx('#5f5d55')), C_PACK = rgbL(hx('#6a553b'));
+const C_MOSS = rgbL(hx('#2c4a20')), C_MOSS2 = rgbL(hx('#3a5426')), C_LEAF = rgbL(hx('#573d20')), C_DIRT = rgbL(hx('#47372a')), C_GRAV = rgbL(hx('#5f5d55')), C_PACK = rgbL(hx('#58473a'));
 function groundColor(x, z, slope, out) {
   const n1 = fbm(x * 0.03, z * 0.03, 5, 3), n2 = vnoise(x * 0.17, z * 0.17, 9), n3 = vnoise(x * 0.6, z * 0.6, 4);
   const t1 = ss(0.36, 0.64, n1), t2 = ss(0.58, 0.78, n2), t3 = ss(0.35, 0.6, slope);
@@ -76,7 +76,7 @@ function groundColor(x, z, slope, out) {
   r = lerp(r, C_LEAF[0], t1 * 0.8); g = lerp(g, C_LEAF[1], t1 * 0.8); b = lerp(b, C_LEAF[2], t1 * 0.8);
   r = lerp(r, C_DIRT[0], t2); g = lerp(g, C_DIRT[1], t2); b = lerp(b, C_DIRT[2], t2);
   r = lerp(r, C_GRAV[0], t3); g = lerp(g, C_GRAV[1], t3); b = lerp(b, C_GRAV[2], t3);
-  let pk = 1 - ss(11, 22, Math.sqrt(x * x + z * z));
+  let pk = 1 - ss(8, 18, Math.sqrt(x * x + z * z));
   for (let i = 0; i < zones.length; i++) { const zn = zones[i], dx = x - zn.x, dz = z - zn.z; pk = Math.max(pk, (1 - ss(zn.r * .55, zn.r + 3, Math.sqrt(dx * dx + dz * dz))) * 0.85); }
   pk *= 0.55 + 0.45 * n3;
   r = lerp(r, C_PACK[0], pk); g = lerp(g, C_PACK[1], pk); b = lerp(b, C_PACK[2], pk);
@@ -89,7 +89,7 @@ const renderer = new T.WebGLRenderer({ antialias: Q.aa, powerPreference: 'high-p
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr));
 renderer.setSize(window.innerWidth, window.innerHeight);
 if (T.sRGBEncoding !== undefined) renderer.outputEncoding = T.sRGBEncoding; else if (T.SRGBColorSpace) renderer.outputColorSpace = T.SRGBColorSpace;
-renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
 renderer.shadowMap.enabled = Q.shadow > 0; renderer.shadowMap.type = T.PCFSoftShadowMap;
 const canvas = renderer.domElement;
 canvas.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;z-index:0;outline:none';
@@ -249,9 +249,9 @@ function buildLog() {
   return merge(L);
 }
 function buildGrass() {
-  const L = [], cols = ['#324f20', '#3c5e24', '#46702a'];
-  for (let i = 0; i < 7; i++) {
-    const a = i * 0.9 + RAND() * 0.5, rr = RAND() * 0.22, h = 0.55 + RAND() * 0.55, w = 0.07 + RAND() * 0.04, lean = 0.2 + RAND() * 0.5;
+  const L = [], cols = ['#2c4a1e', '#365628', '#406230'];
+  for (let i = 0; i < 9; i++) {
+    const a = i * 0.7 + RAND() * 0.5, rr = RAND() * 0.25, h = 0.3 + RAND() * 0.4, w = 0.05 + RAND() * 0.03, lean = 0.3 + RAND() * 0.6;
     const cx = Math.cos(a) * rr, cz = Math.sin(a) * rr, dx = Math.cos(a + 1.57) * w, dz = Math.sin(a + 1.57) * w, tx = Math.cos(a) * lean * h, tz = Math.sin(a) * lean * h;
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([cx - dx, 0, cz - dz, cx + dx, 0, cz + dz, cx + tx, h, cz + tz]), 3));
     const c = rgbL(hx(cols[i % 3])), bc = [c[0] * 0.28, c[1] * 0.3, c[2] * 0.25];
@@ -530,7 +530,7 @@ const glowPts = []; // [x,y,z,r,g,b,size]
     b.add(new T.CylinderGeometry(0.26, 0.28, 2.5, 8), '#5a4332', x, 0.3, z, 0, 0, 0, 1, 1, 1, {}); b.p.pop().dispose();
     b.cyl('#5a4332', 0.26, 0.28, 2.5, x, 0.3, z, Math.PI / 2, 0, 0, { moss: '#4e7838', mossT: 0.7, fv: 0.1, jit: 0.015 }, 8);
     // повернути: створимо як окремий part із потрібним yaw
-    b.p.pop(); b.p.push(part(new T.CylinderGeometry(0.26, 0.28, 2.5, 8), '#5a4332', mat(x, 0.3, z, 0, yawL, Math.PI / 2), { moss: '#4e7838', mossT: 0.7, fv: 0.1, jit: 0.015 }));
+    b.p.pop(); b.p.push(part(new T.CylinderGeometry(0.26, 0.28, 2.5, 8), '#5a4332', mat(x, 0.3, z, 0, yawL, Math.PI / 2), { moss: '#4e7838', mossT: 0.9, fv: 0.1, jit: 0.015 }));
     b.p.push(part(new T.CylinderGeometry(0.2, 0.2, 0.02, 8), '#b8935a', mat(x + Math.sin(yawL) * 1.25, 0.3, z + Math.cos(yawL) * 1.25, Math.PI / 2, yawL, 0), { fv: 0.05 }));
     const dx = Math.sin(yawL) * 0.75, dz = Math.cos(yawL) * 0.75; b.col(x + dx, z + dz, 0.38); b.col(x - dx, z - dz, 0.38); b.col(x, z, 0.38);
   });
@@ -699,9 +699,9 @@ const lightDir = new T.Vector3(0.3, 0.8, 0.2), sunDir = new T.Vector3(), moonDir
 /* ---------- цикл світла ---------- */
 const KEY_SRC = [
   { t: 0.00, top: '#5f6e80', hor: '#a89a94', dc: '#ffcfa6', di: 0.9, hs: '#8d9bac', hg: '#3c3a30', hi: 0.55, st: 0.1, nt: 0.1, fd: 0.020, cl: '#d9c4bc', cd: '#78747c' },
-  { t: 0.08, top: '#6c8296', hor: '#a9b8b8', dc: '#fff1da', di: 1.5, hs: '#a6bccb', hg: '#454a39', hi: 0.8, st: 0, nt: 0, fd: 0.017, cl: '#e6ebee', cd: '#8a97a2' },
-  { t: 0.30, top: '#7890a2', hor: '#b6c6c4', dc: '#fffaf0', di: 1.8, hs: '#b4c8d4', hg: '#4a503c', hi: 0.9, st: 0, nt: 0, fd: 0.015, cl: '#f0f4f4', cd: '#98a6ae' },
-  { t: 0.46, top: '#74899a', hor: '#b2bfbb', dc: '#fff2d8', di: 1.6, hs: '#aec2cf', hg: '#4a4a38', hi: 0.85, st: 0, nt: 0, fd: 0.016, cl: '#ece9e4', cd: '#939fa6' },
+  { t: 0.08, top: '#6c8296', hor: '#a9b8b8', dc: '#fff1da', di: 1.1, hs: '#a6bccb', hg: '#454a39', hi: 0.66, st: 0, nt: 0, fd: 0.017, cl: '#e6ebee', cd: '#8a97a2' },
+  { t: 0.30, top: '#7890a2', hor: '#b6c6c4', dc: '#fffaf0', di: 1.25, hs: '#b4c8d4', hg: '#4a503c', hi: 0.72, st: 0, nt: 0, fd: 0.015, cl: '#f0f4f4', cd: '#98a6ae' },
+  { t: 0.46, top: '#74899a', hor: '#b2bfbb', dc: '#fff2d8', di: 1.15, hs: '#aec2cf', hg: '#4a4a38', hi: 0.7, st: 0, nt: 0, fd: 0.016, cl: '#ece9e4', cd: '#939fa6' },
   { t: 0.55, top: '#444a68', hor: '#c58a68', dc: '#ff9558', di: 1.1, hs: '#7a7690', hg: '#33293a', hi: 0.55, st: 0.15, nt: 0.35, fd: 0.021, cl: '#e8a888', cd: '#4a4258' },
   { t: 0.62, top: '#171c3a', hor: '#4a4058', dc: '#7584c8', di: 0.55, hs: '#3a4575', hg: '#17141f', hi: 0.42, st: 0.75, nt: 0.85, fd: 0.027, cl: '#5a5068', cd: '#1c1c30' },
   { t: 0.72, top: '#060a1e', hor: '#0f1830', dc: '#6c88d0', di: 0.6, hs: '#243566', hg: '#0b0c15', hi: 0.4, st: 1, nt: 1, fd: 0.031, cl: '#2a3452', cd: '#0c1022' },
@@ -868,7 +868,7 @@ function fillTile(t, tx, tz) {
       let skip = false; for (let q = 0; q < zones.length; q++) { const zn = zones[q], dx = x - zn.x, dz = z - zn.z; if (dx * dx + dz * dz < zn.r * zn.r * 0.5 && (zn.r > 6.4 || !isFern) && r() < 0.9) { skip = true; break; } } if (skip) continue;
       const y = heightAt(x, z); _it.x = x; _it.y = y - 0.03; _it.z = z; _it.yaw = r() * 6.28; _it.sc = (isFern ? 0.8 : 0.7) + r() * (isFern ? 0.7 : 1.0); _it.sy = _it.sc * (isFern ? 1 : 0.85 + r() * 0.5); _it.tx = (r() - .5) * 0.2; _it.tz = (r() - .5) * 0.2;
       mesh.setMatrixAt(n, itemMatrix(_it, _m)); groundColor(x, z, 0, gtmp); const v = 0.85 + r() * 0.5;
-      _cc.setRGB(clamp((0.65 + gtmp[0] * 5.5) * v, 0, 2), clamp((0.8 + gtmp[1] * 3.2) * v, 0, 2), clamp((0.55 + gtmp[2] * 5) * v, 0, 2)); mesh.setColorAt(n, _cc); n++;
+      _cc.setRGB(clamp((0.55 + gtmp[0] * 5.5) * v, 0, 2), clamp((0.6 + gtmp[1] * 3.2) * v, 0, 2), clamp((0.45 + gtmp[2] * 5) * v, 0, 2)); mesh.setColorAt(n, _cc); n++;
     }
     mesh.count = n; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; mesh.visible = n > 0;
     const bs = mesh.geometry.boundingSphere; bs.center.set(x0 + TILE / 2, heightAt(x0 + TILE / 2, z0 + TILE / 2) + 2, z0 + TILE / 2); bs.radius = TILE * 0.72 + 9;
@@ -884,3 +884,269 @@ function updateTiles(px, pz, maxNew) {
     if (made >= maxNew) return; const t = tilePool.pop() || { g: newTileMesh(grassGeo, matGrass, capG), f: newTileMesh(fernGeo, matFern, capF) }; t.tx = tx; t.tz = tz; fillTile(t, tx, tz); tiles.set(k, t); made++;
   }
 }
+
+/* ---------- гравець ---------- */
+const WALK = 4.3, RUN = 7.6, GRAV = 24, JUMP = 8.3;
+const player = {
+  pos: new T.Vector3(3.2, 0, 5.0), vel: new T.Vector3(), yaw: Math.PI, speed: 0, sprinting: false, onGround: true, torchLit: false, facing: new T.Vector3(0, 0, -1),
+  mesh: null, action: 'idle', actionT: 0, actionDur: 0, moving: false, radius: 0.4
+};
+player.pos.y = heightAt(player.pos.x, player.pos.z);
+player.yaw = Math.atan2(-player.pos.x, -player.pos.z);
+if (typeof NF.makeCharacter === 'function') player.mesh = NF.makeCharacter({}); else { player.mesh = new T.Group(); const bm = new T.Mesh(new T.CapsuleGeometry(0.35, 1.1, 4, 8), new T.MeshStandardMaterial({ color: 0xc08040 })); bm.position.y = 0.9; player.mesh.add(bm); }
+player.mesh.traverse(o => { if (o.isMesh) { o.castShadow = Q.shadow > 0; } }); scene.add(player.mesh);
+const animS = { speed: 0, sprint: false, action: 'idle', actionT: 0 };
+player.playAction = function (name, dur) { player.action = name; player.actionDur = dur || 0.5; player.actionT = 0; };
+let heldName = null, stepAcc = 0;
+const cam = { yaw: Math.atan2(player.pos.x, player.pos.z) + 0.0, pitch: 0.32, dist: 5.4, cur: 5.4, shake: 0 };
+cam.yaw = player.yaw + Math.PI; // дивимось у бік табору/вперед
+const camT = new T.Vector3(), camTg = new T.Vector3(), _cd = new T.Vector3(), _cp = new T.Vector3();
+let camInit = false, fovCur = 64, settingsT = 0, SET = { sens: 1, fov: 64 };
+function readSettings() {
+  try { const s = NF.settings || JSON.parse(localStorage.getItem('nf_set') || '{}'); const sv = s.sens !== undefined ? s.sens : (s.sensitivity !== undefined ? s.sensitivity : 1), fv = s.fov !== undefined ? s.fov : 64; SET.sens = clamp(+sv || 1, 0.1, 5); SET.fov = clamp(+fv || 64, 50, 100); } catch (e) { }
+}
+readSettings();
+const isDead = () => { const s = NF.state; return !!(s && (s.over || (typeof s.hp === 'number' && s.hp <= 0))); };
+let corePaused = false, started = false, lockOk = true;
+
+function playerUpdate(dt) {
+  const st = NF.state, dead = isDead(), P = player, mv = input.move;
+  let mx = mv.x, my = mv.y; const ml = Math.sqrt(mx * mx + my * my); if (ml > 1) { mx /= ml; my /= ml; }
+  if (dead) { mx = my = 0; }
+  const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
+  let wx = (-sy) * my + cy * mx, wz = (-cy) * my - sy * mx; // вперед = (-sin,-cos), праворуч = (cos,-sin)
+  const moving = Math.min(ml, 1) > 0.05; P.moving = moving;
+  const stam = st && typeof st.stamina === 'number' ? st.stamina : 100;
+  P.sprinting = !!(input.sprint && moving && stam > 1 && !dead);
+  const sp = (P.sprinting ? RUN : WALK) * Math.min(1, ml);
+  const ta = 1 - Math.exp(-(P.onGround ? 14 : 3.5) * dt);
+  P.vel.x += (wx * sp - P.vel.x) * ta; P.vel.z += (wz * sp - P.vel.z) * ta;
+  if (input.pressed.jump && P.onGround && !dead) { P.vel.y = JUMP; P.onGround = false; input.pressed.jump = false; }
+  P.pos.x += P.vel.x * dt; P.pos.z += P.vel.z * dt;
+  collide(P.pos, P.radius); collide(P.pos, P.radius);
+  P.vel.y -= GRAV * dt; P.pos.y += P.vel.y * dt;
+  const gh = heightAt(P.pos.x, P.pos.z);
+  if (P.pos.y <= gh) { P.pos.y = gh; P.vel.y = 0; P.onGround = true; } else if (P.onGround && P.vel.y <= 0 && P.pos.y - gh < 0.45) { P.pos.y = gh; P.vel.y = 0; } else P.onGround = false;
+  P.speed = Math.sqrt(P.vel.x * P.vel.x + P.vel.z * P.vel.z);
+  // повернення
+  const atk = input.held.attack || P.action === 'attack' || P.action === 'chop';
+  let ty = P.yaw; if (atk) ty = cam.yaw + Math.PI; else if (P.speed > 0.5) ty = Math.atan2(P.vel.x, P.vel.z);
+  let df = ty - P.yaw; df = Math.atan2(Math.sin(df), Math.cos(df)); P.yaw += df * (1 - Math.exp(-(atk ? 20 : 12) * dt));
+  P.facing.set(Math.sin(P.yaw), 0, Math.cos(P.yaw));
+  P.mesh.position.copy(P.pos); P.mesh.rotation.y = P.yaw;
+  P.torchLit = !!(st && st.held === 'torch');
+  // кроки
+  if (P.onGround && P.speed > 1) { stepAcc += P.speed * dt; const L = P.sprinting ? 3.3 : 2.2; if (stepAcc > L) { stepAcc = 0; NF.emit('sfx', { name: 'step', pos: P.pos, vol: P.sprinting ? 1 : 0.7 }); } } else if (P.speed <= 1) stepAcc = 1.4;
+  // дія
+  if (dead) { if (P.action !== 'dead') P.playAction('dead', 1); }
+  else if (P.action !== 'idle') { P.actionT += dt / Math.max(0.05, P.actionDur); if (P.actionT >= 1) { if (P.action === 'dead' || P.action === 'sit') P.actionT = 1; else { P.action = 'idle'; P.actionT = 0; } } }
+  // предмет у руці
+  const hn = st && st.held && st.held !== 'fists' ? st.held : null; if (hn !== heldName) { heldName = hn; if (typeof NF.attachHeld === 'function') NF.attachHeld(P.mesh, hn); }
+}
+player.update = playerUpdate;
+NF.on('hit:player', () => { cam.shake = Math.min(0.5, cam.shake + 0.3); if (player.action !== 'dead') player.playAction('hurt', 0.45); });
+NF.on('sfx', e => {
+  if (!e) return; const n = e.name;
+  if (n === 'swing') { const s = NF.state; const h = s && s.held; const nn = (h === 'axe' || h === 'pickaxe') ? nearestNode(player.pos, 3.2, null) : null; player.playAction(nn ? 'chop' : 'attack', 0.42); }
+  else if (n === 'chop' || n === 'mine') { if (player.action !== 'chop') player.playAction('chop', 0.4); }
+  else if (n === 'win') player.playAction('cheer', 4);
+});
+NF.on('win', () => player.playAction('cheer', 4));
+
+/* ---------- камера ---------- */
+function camPointBlocked(x, y, z) {
+  const gh = heightAt(x, z); if (y < gh + 0.35) return true;
+  const cell = cgrid[gi(x, z)]; if (cell) for (let i = 0; i < cell.length; i++) {
+    const c = cell[i]; if (c.owner && !c.owner.alive) continue; if (c.r < 0.2) continue;
+    const dx = x - c.x, dz = z - c.z, rr = c.r + 0.25; if (dx * dx + dz * dz < rr * rr) { const o = c.owner; const top = o && (o.type === 'rock' || o.type === 'ore') ? c.r * 1.3 : (o && o.type === 'log' ? 0.8 : 4); if (y < heightAt(c.x, c.z) + top) return true; }
+  }
+  return false;
+}
+function cameraUpdate(dt) {
+  const P = player;
+  if (!camInit) { camT.copy(P.pos); camInit = true; cam.cur = cam.dist; }
+  const kx = 1 - Math.exp(-16 * dt), ky = 1 - Math.exp(-10 * dt);
+  camT.x += (P.pos.x - camT.x) * kx; camT.z += (P.pos.z - camT.z) * kx; camT.y += (P.pos.y - camT.y) * ky;
+  const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  _cd.set(sy * cp, sp, cy * cp);
+  camTg.set(camT.x + cy * 0.6, camT.y + 1.55, camT.z - sy * 0.6);
+  let md = cam.dist; const steps = 9;
+  for (let s = 1; s <= steps; s++) { const d = s / steps * cam.dist; if (camPointBlocked(camTg.x + _cd.x * d, camTg.y + _cd.y * d, camTg.z + _cd.z * d)) { md = Math.max(1.4, (s - 1) / steps * cam.dist - 0.1); break; } }
+  cam.cur += (md - cam.cur) * (1 - Math.exp(-(md < cam.cur ? 30 : 3) * dt));
+  _cp.copy(camTg).addScaledVector(_cd, cam.cur);
+  const gh = heightAt(_cp.x, _cp.z) + 0.45; if (_cp.y < gh) _cp.y = gh;
+  if (cam.shake > 0.001) { cam.shake *= Math.exp(-7 * dt); _cp.x += (Math.random() - .5) * cam.shake * 0.25; _cp.y += (Math.random() - .5) * cam.shake * 0.25; }
+  camera.position.copy(_cp); camera.lookAt(camTg);
+  const tf = SET.fov + (P.sprinting && P.speed > 3 ? 9 : 0); fovCur += (tf - fovCur) * (1 - Math.exp(-6 * dt));
+  if (Math.abs(camera.fov - fovCur) > 0.01) { camera.fov = fovCur; camera.updateProjectionMatrix(); }
+}
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize); window.addEventListener('orientationchange', () => setTimeout(resize, 200));
+
+/* ---------- введення ---------- */
+const keys = {};
+const KM = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+function syncMove() {
+  const x = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), y = (keys.f ? 1 : 0) - (keys.b ? 1 : 0);
+  input.move.x = x; input.move.y = y;
+}
+const isTyping = e => { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); };
+window.addEventListener('keydown', e => {
+  if (isTyping(e)) return; const c = e.code;
+  if (KM[c]) { if (!keys[KM[c]]) { keys[KM[c]] = true; syncMove(); } e.preventDefault(); return; }
+  if (c === 'ShiftLeft' || c === 'ShiftRight') { input.sprint = true; return; }
+  if (e.repeat) { if (c === 'Space') e.preventDefault(); if (c === 'KeyF') input.held.attack = true; return; }
+  const p = input.pressed;
+  if (c === 'Space') { p.jump = true; e.preventDefault(); } else if (c === 'KeyE') p.interact = true; else if (c === 'KeyF') { p.attack = true; input.held.attack = true; }
+  else if (c === 'KeyI') p.inventory = true; else if (c === 'KeyC') p.craft = true; else if (c === 'Escape') p.pause = true;
+  else if (c.length === 6 && c.slice(0, 5) === 'Digit' && c[5] >= '1' && c[5] <= '5') p['slot' + c[5]] = true;
+});
+window.addEventListener('keyup', e => {
+  const c = e.code;
+  if (KM[c]) { keys[KM[c]] = false; syncMove(); return; }
+  if (c === 'ShiftLeft' || c === 'ShiftRight') input.sprint = false; else if (c === 'KeyF') input.held.attack = false;
+});
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; syncMove(); input.sprint = false; input.held.attack = false; });
+const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+const locked = () => document.pointerLockElement === canvas;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('mousedown', e => {
+  if (corePaused || (NF.state && NF.state.paused)) return;
+  if (e.button === 0) {
+    if (!locked() && lockOk && !isTouch) { try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { lockOk = false; }); } catch (er) { lockOk = false; } return; }
+    input.pressed.attack = true; input.held.attack = true;
+  } else if (e.button === 2) dragLook = true;
+});
+window.addEventListener('mouseup', e => { if (e.button === 0) input.held.attack = false; if (e.button === 2) dragLook = false; });
+document.addEventListener('pointerlockerror', () => { lockOk = false; });
+document.addEventListener('pointerlockchange', () => { if (!locked() && started && !corePaused && !(NF.state && NF.state.paused) && !isTouch) input.pressed.pause = true; });
+let dragLook = false;
+window.addEventListener('mousemove', e => {
+  if (locked()) { input.lookDX += e.movementX || 0; input.lookDY += e.movementY || 0; } else if (dragLook) { input.lookDX += e.movementX || 0; input.lookDY += e.movementY || 0; }
+});
+const touchLook = {};
+canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && e.clientX > window.innerWidth * 0.35) { touchLook[e.pointerId] = [e.clientX, e.clientY]; try { canvas.setPointerCapture(e.pointerId); } catch (er) { } } });
+canvas.addEventListener('pointermove', e => { const t = touchLook[e.pointerId]; if (t) { input.lookDX += (e.clientX - t[0]) * 1.2; input.lookDY += (e.clientY - t[1]) * 1.2; t[0] = e.clientX; t[1] = e.clientY; } });
+const endTouch = e => { delete touchLook[e.pointerId]; };
+canvas.addEventListener('pointerup', endTouch); canvas.addEventListener('pointercancel', endTouch);
+
+/* ---------- інтерактивні об'єкти та діти ---------- */
+const interactables = [];
+function addInteractable(o) { interactables.push(o); return o; }
+function removeInteractable(o) { const i = interactables.indexOf(o); if (i >= 0) interactables.splice(i, 1); }
+let promptText = null;
+function interactUpdate() {
+  let best = null, bd = 1e9; const px = player.pos.x, pz = player.pos.z, py = player.pos.y;
+  for (let i = 0; i < interactables.length; i++) {
+    const o = interactables[i]; if (o.enabled && !o.enabled()) continue; const dx = o.pos.x - px, dz = o.pos.z - pz, r = o.radius || 2.5, d2 = dx * dx + dz * dz;
+    if (d2 < r * r && Math.abs(o.pos.y - py) < 4 && d2 < bd) { bd = d2; best = o; }
+  }
+  const txt = best ? '[E] ' + best.label : null;
+  if (txt !== promptText) { promptText = txt; if (NF.ui && typeof NF.ui.setPrompt === 'function') NF.ui.setPrompt(txt); }
+  if (best && input.pressed.interact && !isDead()) { input.pressed.interact = false; try { best.action && best.action(); } catch (e) { console.error(e); } }
+}
+const kids = [];
+kidSpots.forEach((s, i) => {
+  const kid = typeof NF.makeKid === 'function' ? NF.makeKid(i) : (function () { const g = new T.Group(); const m = new T.Mesh(new T.CapsuleGeometry(0.25, 0.5, 3, 6), new T.MeshStandardMaterial({ color: 0x80a0c0 })); m.position.y = 0.55; g.add(m); return g; })();
+  kid.position.copy(s.kidWorld); kid.rotation.y = s.yaw + (i % 2 ? 0.5 : -0.5); kid.traverse(o => { if (o.isMesh) o.castShadow = Q.shadow > 0; }); scene.add(kid); s.kid = kid; s.state = 'sit'; s.st = 0;
+  s.homePos = new T.Vector3(); const a = 0.7 + i * 1.25; s.homePos.set(Math.cos(a) * 5.6, 0, Math.sin(a) * 5.6 - 0.5); s.homePos.y = heightAt(s.homePos.x, s.homePos.z);
+  kids.push({ s, anim: { speed: 0, sprint: false, action: 'sit', actionT: 0 } });
+  if (typeof NF.animateCharacter === 'function') NF.animateCharacter(kid, 0.6, kids[i].anim);
+  addInteractable({ pos: s.kidWorld, radius: 3.0, label: 'Врятувати дитину', enabled: () => !s.rescued && !(NF.state && NF.state.kids && NF.state.kids[i] && NF.state.kids[i].rescued), action: () => { if (NF.game && typeof NF.game.rescueKid === 'function') NF.game.rescueKid(i); } });
+});
+camps.forEach((c, i) => addInteractable({ pos: c.pos, radius: 4.5, label: 'Обшукати табір', enabled: () => !c.looted && NF.game && typeof NF.game.lootCamp === 'function', action: () => { NF.game.lootCamp(i, c); } }));
+function rescueKidVis(i, instant) {
+  const s = kidSpots[i]; if (!s || s.rescued) return; s.rescued = true;
+  if (instant) { s.state = 'home'; s.kid.position.copy(s.homePos); s.kid.rotation.y = Math.atan2(-s.homePos.x, -s.homePos.z); } else { s.state = 'cheer'; s.st = 0; }
+}
+function kidReset(i) { const s = kidSpots[i]; s.rescued = false; s.state = 'sit'; s.kid.position.copy(s.kidWorld); s.kid.rotation.y = s.yaw + (i % 2 ? 0.5 : -0.5); }
+NF.on('kid:rescued', i => rescueKidVis(i, false));
+function kidsUpdate(dt) {
+  const st = NF.state;
+  for (let i = 0; i < kids.length; i++) {
+    const s = kids[i].s, a = kids[i].anim, want = !!(st && st.kids && st.kids[i] && st.kids[i].rescued);
+    if (want && !s.rescued) rescueKidVis(i, true); else if (!want && s.rescued && st && st.kids) kidReset(i);
+    const k = s.kid, dx = k.position.x - player.pos.x, dz = k.position.z - player.pos.z, near = dx * dx + dz * dz < 75 * 75;
+    if (s.state === 'cheer') { s.st += dt; a.action = 'cheer'; a.actionT = (s.st % 1.6) / 1.6; a.speed = 0; if (s.st > 1.8) { s.state = 'walk'; } }
+    else if (s.state === 'walk') {
+      const tx = s.homePos.x - k.position.x, tz = s.homePos.z - k.position.z, d = Math.sqrt(tx * tx + tz * tz);
+      if (d < 0.3) { s.state = 'home'; a.action = 'idle'; a.speed = 0; } else { const sp = 3.6 * dt; k.position.x += tx / d * Math.min(sp, d); k.position.z += tz / d * Math.min(sp, d); k.position.y = heightAt(k.position.x, k.position.z); const ty = Math.atan2(tx, tz); let df = ty - k.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); k.rotation.y += df * (1 - Math.exp(-10 * dt)); a.action = 'idle'; a.speed = 0.6; a.sprint = false; }
+    } else if (s.state === 'home') { a.action = 'idle'; a.speed = 0; const ty = Math.atan2(-k.position.x, -k.position.z); let df = ty - k.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); k.rotation.y += df * (1 - Math.exp(-4 * dt)); }
+    else { a.action = 'sit'; a.actionT = (a.actionT + dt * 0.5) % 1; a.speed = 0; if (!near) continue; }
+    if ((near || s.state !== 'sit') && typeof NF.animateCharacter === 'function') NF.animateCharacter(k, dt, a);
+  }
+}
+
+/* ---------- публічне API ---------- */
+const world = NF.world = {
+  size: WS, heightAt, campPos, nodes, damageNode, reviveNode, nearestNode, collide, camps, kidSpots, colliders: cgrid,
+  addObject: m => { scene.add(m); return m; }, removeObject: m => { scene.remove(m); return m; }, groundColor, rescueKidVisual: rescueKidVis, kidReset
+};
+const core = NF.core = {
+  scene, camera, renderer, player, interactables, addInteractable, removeInteractable, fire, cam, input, tod,
+  setTimeOfDay, setPaused(b) { corePaused = !!b; if (NF.state) NF.state.paused = !!b; if (b && locked()) { try { document.exitPointerLock(); } catch (e) { } } },
+  start() { if (started) return; started = true; last = performance.now(); updateTiles(player.pos.x, player.pos.z, 999); requestAnimationFrame(loop); },
+  render() { renderer.render(scene, camera); },
+  setQuality(q) { if (!QL[q]) return; cfg.quality = q; const Q2 = QL[q]; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q2.pr)); resize(); }
+};
+NF.on('pause', b => { if (b && locked()) { try { document.exitPointerLock(); } catch (e) { } } });
+
+/* ---------- цикл ---------- */
+let last = 0, lastTod = -1, snapX = 0, snapZ = 0, fireStateLevel = 0;
+const stepShadow = () => {
+  if (Q.shadow <= 0) return;
+  const e = sun.shadow.camera.right, tex = 2 * e / Q.shadow; snapX = Math.round(player.pos.x / tex) * tex; snapZ = Math.round(player.pos.z / tex) * tex;
+  sun.target.position.set(snapX, player.pos.y, snapZ); sun.position.set(snapX + lightDir.x * 110, player.pos.y + lightDir.y * 110, snapZ + lightDir.z * 110); sun.target.updateMatrixWorld();
+  sun.castShadow = sun.intensity > 0.05;
+};
+function frame(dt) {
+  const st = NF.state;
+  // налаштування
+  settingsT -= dt; if (settingsT <= 0) { settingsT = 2; readSettings(); }
+  // огляд
+  const sens = 0.0024 * SET.sens; cam.yaw -= input.lookDX * sens; cam.pitch = clamp(cam.pitch + input.lookDY * sens, -0.2, 1.3); input.lookDX = 0; input.lookDY = 0;
+  if (st && typeof st.tod === 'number' && Math.abs(st.tod - lastTod) > 0.0004) { lastTod = st.tod; setTimeOfDay(st.tod); }
+  interactUpdate();
+  playerUpdate(dt);
+  if (NF.game && typeof NF.game.update === 'function') NF.game.update(dt);
+  if (NF.monsters && typeof NF.monsters.update === 'function') NF.monsters.update(dt);
+  // анімація гравця
+  animS.speed = clamp(player.speed / RUN, 0, 1); animS.sprint = player.sprinting; animS.action = player.action; animS.actionT = player.actionT;
+  if (typeof NF.animateCharacter === 'function') NF.animateCharacter(player.mesh, dt, animS);
+  kidsUpdate(dt); envUpdate(dt);
+  if (NF.ui && typeof NF.ui.update === 'function') NF.ui.update(dt);
+  if (NF.audio && typeof NF.audio.update === 'function') NF.audio.update(dt);
+  cameraUpdate(dt); skyFollow(dt); stepShadow();
+}
+function envUpdate(dt) {
+  windT.value += dt; skyU.uTime.value = windT.value;
+  const f = NF.state && NF.state.fire;
+  if (f) { if (f.level && f.level !== fire.level) fire.setLevel(f.level); fire.setLit(f.burning !== false); }
+  fire.update(dt); worldUpdate(dt);
+  fireflyMat.uniforms.uPlayer.value.copy(player.pos);
+  haloU.uA.value = 0.15 + 0.85 * nightF; haloU.uA.value *= 0.9 + 0.1 * Math.sin(windT.value * 7);
+  tileT -= dt; if (tileT <= 0) { tileT = 0.2; updateTiles(player.pos.x, player.pos.z, 2); }
+}
+let tileT = 0;
+function skyFollow() {
+  const cp = camera.position; skyMesh.position.copy(cp); stars.position.copy(cp);
+  moonMesh.position.copy(cp).addScaledVector(moonDir, 430); moonMesh.lookAt(cp); moonGlow.position.copy(moonMesh.position); moonGlow.lookAt(cp);
+  sunGlow.position.copy(cp).addScaledVector(sunDir, 450); sunGlow.lookAt(cp);
+  const h = renderer.domElement.height; pxU.value = h / (2 * Math.tan(camera.fov * Math.PI / 360));
+}
+function loop(now) {
+  requestAnimationFrame(loop);
+  let dt = (now - last) / 1000; last = now; if (!(dt > 0)) dt = 0.016; dt = Math.min(dt, 0.05);
+  const paused = corePaused || (NF.state && NF.state.paused);
+  if (!paused) frame(dt); else { skyFollow(); }
+  renderer.render(scene, camera);
+  const p = input.pressed; for (let i = 0; i < PK.length; i++) p[PK[i]] = false;
+  // pause: Esc має дійти до UI навіть на паузі, тому обробляється самим UI
+}
+NF.world.update = envUpdate;
+setTimeOfDay(0.3);
+// початковий кадр: плитки трави
+updateTiles(player.pos.x, player.pos.z, 999);
+})();
