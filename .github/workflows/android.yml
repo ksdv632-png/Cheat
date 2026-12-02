@@ -1,0 +1,51 @@
+name: Build Android APK
+on:
+  push:
+    branches: [claude/farm-life-open-world-7fr2bf, main]
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: farm-life
+            id: com.ksdv.farmlife
+            title: "Farm Life"
+            src: index.html
+            icon: icons/farm-512.png
+          - name: 99-nights-forest
+            id: com.ksdv.nightsforest
+            title: "99 ночей у лісі"
+            src: forest/index.html
+            icon: icons/forest-512.png
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Prepare Capacitor project
+        run: |
+          mkdir -p build/www && cd build
+          cp ../${{ matrix.src }} www/index.html
+          npm init -y >/dev/null
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "${{ matrix.title }}" "${{ matrix.id }}" --web-dir www
+          npx cap add android
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            dir=android/app/src/main/res/mipmap-${d%%:*}; sz=${d##*:}
+            for n in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              convert ../${{ matrix.icon }} -resize ${sz}x${sz} $dir/$n.png
+            done
+          done
+          # повноекранний режим без панелей
+          sed -i 's#</style>#</style>#' android/app/src/main/res/values/styles.xml
+          npx cap sync android
+      - name: Build debug APK
+        run: cd build/android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-apk
+          path: build/android/app/build/outputs/apk/debug/app-debug.apk
